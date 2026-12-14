@@ -1,0 +1,13 @@
+# Tool settings only (pytest, ruff). Dependencies live in requirements.txt.
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+# E/F: errors and pyflakes, I: import order, B: common bugs, UP: modern syntax
+select = ["E", "F", "I", "B", "UP"]
