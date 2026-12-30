@@ -5,7 +5,7 @@
 >
 > ⚠️ **This is not legal advice.**
 
-_Status: in progress (step 2 of 9: ingestion)._
+_Status: in progress (step 3 of 9: chunking)._
 
 ## Problem
 
@@ -47,7 +47,28 @@ _Status: in progress (step 2 of 9: ingestion)._
    It takes several minutes on the free tier. If it stops, run it again and it resumes. Don't run
    two copies at once: the free tier allows about one request per second.
 
+6. Split the text into chunks (free, runs locally):
+   ```powershell
+   python -m scripts.chunk
+   ```
+
 <!-- TODO: indexing and run steps -->
+
+## Chunking
+
+Two strategies are built from the same cleaned text, so the evaluation can compare them:
+
+| Strategy | How it splits |
+|---|---|
+| By article | One chunk per article, plus one per part of the annexed tables |
+| By tokens | 500 tokens with a 50-token overlap; each chunk lists every article it touches |
+
+- The script stops if articles 1 to 142 aren't all found, in order, in both languages.
+- Neither PDF prints chapter headings. `src/chapters.json` was built from two published copies of
+  the law (Mohamah.net and an ILO English translation), which agree on every article range.
+- Arabic digits are converted to 0-9 so that both kinds of number match in search.
+- Both languages use the effective dates printed in the English PDF. Article 33 is corrected to
+  2007-05-01, the date Law No. 12 of 2007 took effect.
 
 ## Source documents
 
@@ -68,7 +89,12 @@ Both contain the 142 articles plus annexed tables. The PDFs are not in this repo
 
 ## Limitations
 
-<!-- TODO -->
+- **Article 118 differs between the two PDFs.** The Arabic has the older wording (send the balance
+  sheet by 1 April); the English has the 2010 wording (prepare statements within four months).
+- The annexed injury and pension tables are extracted as plain text, so a percentage can be
+  separated from its row. Answers based on them need checking against the PDF.
+
+<!-- TODO: finish in step 9 -->
 
 ## Development
 

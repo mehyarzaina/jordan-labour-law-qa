@@ -1,0 +1,14 @@
+[
+  {"number": 1, "first_article": 1, "last_article": 4, "ar": "تمهيد", "en": "Preliminary"},
+  {"number": 2, "first_article": 5, "last_article": 9, "ar": "التفتيش على العمل", "en": "Labour Inspection"},
+  {"number": 3, "first_article": 10, "last_article": 14, "ar": "التشغيل والتوجيه المهني", "en": "Recruitment and Careers Guidance"},
+  {"number": 4, "first_article": 15, "last_article": 35, "ar": "عقد العمل", "en": "Contracts of Employment"},
+  {"number": 5, "first_article": 36, "last_article": 38, "ar": "عقد التدريب المهني", "en": "Vocational Training Contracts"},
+  {"number": 6, "first_article": 39, "last_article": 44, "ar": "عقد العمل الجماعي", "en": "Collective Agreements"},
+  {"number": 7, "first_article": 45, "last_article": 54, "ar": "حماية الأجور", "en": "Protection of Remuneration"},
+  {"number": 8, "first_article": 55, "last_article": 77, "ar": "تنظيم العمل والاجازات", "en": "Organization of Work and Leave Time"},
+  {"number": 9, "first_article": 78, "last_article": 85, "ar": "السلامة والصحة المهنية", "en": "Occupational Safety and Health"},
+  {"number": 10, "first_article": 86, "last_article": 96, "ar": "اصابات العمل وامراض المهنة", "en": "Work Injuries and Occupational Diseases"},
+  {"number": 11, "first_article": 97, "last_article": 119, "ar": "نقابات العمال ونقابات اصحاب العمل", "en": "Trade Unions and Employers' Associations"},
+  {"number": 12, "first_article": 120, "last_article": 142, "ar": "تسوية النزاعات العمالية الجماعية", "en": "Settlement of Collective Labour Disputes"}
+]
