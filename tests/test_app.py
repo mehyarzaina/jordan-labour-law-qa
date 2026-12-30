@@ -131,6 +131,7 @@ def test_welcome_page_explains_the_app_and_opens_the_chat():
     assert "Answers from the Jordanian Labour Law" in page_text(app)
     assert "إجابات من قانون العمل الأردني" in page_text(app)
     assert "not legal advice" in page_text(app)
+    assert "Article 70 - Maternity leave" in page_text(app)
     assert len(app.chat_input) == 0
     button(app, START).click().run()
     assert len(app.chat_input) == 1

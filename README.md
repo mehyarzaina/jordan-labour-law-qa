@@ -251,7 +251,7 @@ usage and accuracy.
 ## Project structure
 
 ```
-app.py          Streamlit chat app
+app.py          Streamlit app: welcome page and chat
 src/            Extraction, chunking, search, answering, logging and evaluation code
 scripts/        Commands for setup and dashboard data
 eval/           Test questions and the evaluation command

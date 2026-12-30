@@ -17,6 +17,7 @@ from scripts.create_views import update_power_bi_data
 from src.answering import Answer, QuestionError, answer_question, make_generator
 from src.config import ConfigError, load_settings
 from src.indexing import make_embedder
+from src.landing import details_html, example_html, footer_html, titles_html
 from src.logging_db import DB_PATH, answer_record, error_record, prices_from, save_query
 from src.retrieval import RetrievedChunk, detect_language, make_search_client, retrieve
 
@@ -27,30 +28,6 @@ EXAMPLES = [
     "How is overtime paid?",
     "How long is maternity leave?",
 ]
-ABOUT = {
-    "en": {
-        "title": "Answers from the Jordanian Labour Law",
-        "intro": "Ask about work in Jordan, such as leave, pay or notice. The app finds the "
-        "articles that fit your question and answers from them.",
-        "points": [
-            "Answers name the article they come from, and you can open its text to check.",
-            "The app is built to say it doesn't know when the law doesn't cover your question.",
-            "It includes amendments up to 2023. It is not legal advice.",
-            "Questions are sent to Azure and saved on this computer, so leave out private details.",
-        ],
-    },
-    "ar": {
-        "title": "إجابات من قانون العمل الأردني",
-        "intro": "اسأل عن العمل في الأردن، مثل الإجازات أو الأجور أو الإشعار. يبحث التطبيق عن "
-        "المواد المناسبة لسؤالك ويجيب منها.",
-        "points": [
-            "تذكر الإجابات رقم المادة التي تستند إليها، ويمكنك فتح نصها للتحقق.",
-            "صُمم التطبيق ليقول إنه لا يعرف عندما لا يغطي القانون سؤالك.",
-            "يشمل التعديلات حتى عام 2023، وهو ليس استشارة قانونية.",
-            "تُرسل الأسئلة إلى Azure وتُحفظ على هذا الجهاز، فلا تكتب معلومات خاصة.",
-        ],
-    },
-}
 LABELS = {
     "ar": {
         "searching": "جارٍ البحث في القانون...",
@@ -249,24 +226,16 @@ def show_chat_buttons() -> None:
 
 
 def show_about() -> None:
-    """Explain the app in both languages, side by side."""
+    """Show the welcome page. Its text and HTML are in src/landing.py."""
     with st.container(key="about"):
-        for column, (language, about) in zip(
-            st.columns(2, gap="large"), ABOUT.items(), strict=True
-        ):
-            with column:
-                show_text(about["title"], language, "about-title")
-                show_text(about["intro"], language, "answer")
-        # Above the details, so it's visible without scrolling.
-        st.button(
-            "Start a chat / ابدأ المحادثة", type="primary", on_click=set_chat_open, args=[True]
-        )
-        for column, (language, about) in zip(
-            st.columns(2, gap="large"), ABOUT.items(), strict=True
-        ):
-            with column:
-                for point in about["points"]:
-                    show_text(point, language, "about-point")
+        with st.container(key="hero"):
+            left, right = st.columns(2, gap="large", vertical_alignment="center")
+            with left:
+                st.markdown(titles_html(), unsafe_allow_html=True)
+                st.button("Start a chat / ابدأ المحادثة", on_click=set_chat_open, args=[True])
+            right.markdown(example_html(), unsafe_allow_html=True)
+        st.markdown(details_html(), unsafe_allow_html=True)
+        st.markdown(footer_html(), unsafe_allow_html=True)
 
 
 def show_welcome() -> None:
