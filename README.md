@@ -5,7 +5,7 @@
 >
 > ⚠️ **This is not legal advice.**
 
-_Status: in progress (step 7 of 9: evaluation)._
+_Status: in progress (step 8 of 9: Power BI preparation)._
 
 ## Problem
 
@@ -162,6 +162,12 @@ Every question is saved to `data/logs.db`, a SQLite file that stays on your comp
 - Costs are estimates from the `PRICE_...` settings in `.env`, not Azure's bill.
 - If logging fails, the app shows a warning and still gives the answer.
 - To start over, close the app and delete `data/logs.db`. This also deletes the evaluation scores.
+
+## Dashboard
+
+`python -m scripts.create_views` prepares the query log and evaluation scores for Power BI, as
+SQLite views and as CSV files. [docs/power_bi_guide.md](docs/power_bi_guide.md) explains how to
+load them and build the two pages.
 
 ## Limitations
 
