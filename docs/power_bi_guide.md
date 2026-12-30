@@ -59,6 +59,7 @@ In **Table view**, select each column and check it under **Column tools**:
 |---|---|---|---|
 | `asked_at` | Date/time | | |
 | `asked_date` | Date | | |
+| `cited_articles`, `expected_articles` | Text (a list like `59, 75` isn't one number) | | |
 | `is_refused`, `is_hit`, `cites_right_article`, `wrongly_refused`, `correctly_refused` | Whole number | Percentage, set in the visual | Average |
 | `response_seconds` | Decimal number | 1 decimal | Median, set in the visual |
 | `cost_usd` | Decimal number | $, 4 decimals | Sum or Average, set in the visual |
