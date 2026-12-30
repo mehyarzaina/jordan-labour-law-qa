@@ -6,7 +6,8 @@ chunking strategies compare).
 ## 1. Prepare the data
 
 Ask at least 20 questions in the app first, in both languages and over a few days. Don't type
-private details: the dashboard shows the question text. Then run:
+private details: the dashboard shows the question text. Then activate the virtual environment from
+the README's setup steps (otherwise you get `No module named 'azure'`) and run:
 
 ```powershell
 python -m scripts.create_views
