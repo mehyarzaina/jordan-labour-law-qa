@@ -3,6 +3,10 @@
 Create everything in **one resource group** and **one region**. Use one region so the
 services sit close together, and so you can delete everything at the end by deleting the group.
 
+> **What this project used:** Azure for Students allowed only a few regions, so the resources are in
+> two: AI Search in Spain Central, Document Intelligence and Azure OpenAI in Germany West Central.
+> That works too.
+
 > Checked against Microsoft Learn in December 2026. Model and region availability changes,
 > so confirm each choice in the portal when you create it.
 
@@ -11,7 +15,7 @@ services sit close together, and so you can delete everything at the end by dele
 - [ ] Azure subscription (a free account or Azure for Students works).
 - [ ] Pick a region. **Recommended: Sweden Central** (or East US 2 as a backup).
   - Both host Document Intelligence, Azure OpenAI and AI Search.
-  - Both are listed for `gpt-4.1-mini` and `text-embedding-3-small` as *Global Standard* deployments.
+  - Both are listed for `gpt-4.1-mini` and an embedding model as *Global Standard* deployments.
   - Check: [model region table](https://learn.microsoft.com/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability).
 
 ## 1. Resource group
@@ -57,10 +61,10 @@ services sit close together, and so you can delete everything at the end by dele
   - The portal may suggest an **Azure AI Foundry** resource instead. That also works; the
     endpoint just looks different. Always copy it from *Keys and Endpoint*.
 - [ ] Open the **Foundry portal** (button on the resource) > Deployments > Deploy model:
-  - Embedding model: **`text-embedding-3-small`**, deployment type *Global Standard*
+  - Embedding model: **`text-embedding-3-large`**, *Standard* or *Global Standard*. The refusal
+    threshold in `.env.example` was chosen for this model, so test it again if you use another.
   - Chat model: **`gpt-4.1-mini`**, deployment type *Global Standard*
-  - If either isn't offered, pick the nearest current "small" embedding / "mini" chat model
-    and tell me which one you used.
+  - If the chat model isn't offered, pick the nearest current "mini" model.
   - Set a low tokens-per-minute limit (e.g. 10K–30K) on each deployment as a second safety net.
 - [ ] Copy: **Keys and Endpoint** → `AZURE_OPENAI_ENDPOINT` and `AZURE_OPENAI_KEY`.
 - [ ] Copy the **deployment names** you typed, which may differ from the model names, into

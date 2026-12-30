@@ -1,92 +1,71 @@
 # Jordanian Labour Law Q&A Assistant (Arabic + English)
 
-> A local assistant that answers questions about the Jordanian Labour Law **only from the law
-> text**. It cites article numbers and says "I don't know" when the law doesn't cover a question.
->
-> ⚠️ **This is not legal advice.**
+A local assistant that answers questions about the Jordanian Labour Law **only from the law text**,
+in Arabic or English. It cites the article, shows the text it used, and says "I don't know" when it
+can't find an answer in the law.
 
-_Status: in progress (step 8 of 9: Power BI preparation)._
+On a 40-question test, all 34 questions the law covers were answered with the right article cited.
+It refused 4 of the 6 questions the law doesn't cover. [See the full results](#results).
+
+> ⚠️ **This is not legal advice.** It is a learning project. Check the official law or ask a lawyer.
+
+**Contents:** [Problem](#problem) · [Architecture](#architecture) · [Results](#results) ·
+[Screenshots](#screenshots) · [Setup](#setup) · [How it works](#how-it-works) ·
+[Dashboard](#dashboard) · [Limitations](#limitations)
 
 ## Problem
 
-<!-- TODO (step 9) -->
+Workers and employers in Jordan often have simple questions: how much annual leave do I get, can I
+be fired for complaining, how long is maternity leave? The answers are in a law of 142 articles,
+written in formal language that rarely uses the words people ask with.
+
+A general chatbot can answer from memory, but it may mix up countries, use an old version of the
+law or invent an article. This project takes a stricter approach:
+
+- **Only the law text:** the model is told to use nothing but the articles it is given.
+- **Checkable:** every answer shows its sources, and citations that can't be verified are flagged.
+- **Allowed to say no:** if the articles don't answer the question, the assistant should say so.
+- **Measured:** accuracy, refusals, speed and cost are tested instead of assumed.
 
 ## Architecture
 
-<!-- TODO (step 9): Mermaid diagram -->
+```mermaid
+flowchart TB
+    subgraph prepare["1. Prepare the law (once)"]
+        pdf["Law PDFs<br/>Arabic and English"] --> ocr["Azure AI Document Intelligence<br/>text extraction"]
+        ocr --> chunk["Chunking<br/>by article, by tokens"]
+        chunk --> embed["Azure OpenAI<br/>embeddings"]
+        embed --> index[("Azure AI Search<br/>two hybrid indexes")]
+    end
 
-## Tech stack
+    subgraph answer["2. Answer a question"]
+        app["Streamlit app"] --> search["Hybrid search<br/>top 5 articles"]
+        search --> check{"Relevant enough?"}
+        check -- yes --> llm["Azure OpenAI chat model<br/>answers from the articles only"]
+        check -- no --> refuse["I don't know"]
+        llm -- not in the articles --> refuse
+        llm --> cited["Answer with cited articles"]
+    end
 
-- Python 3.11+
-- Azure AI Document Intelligence (layout model)
-- Azure OpenAI (embedding model and chat model)
-- Azure AI Search (Free tier, hybrid search)
-- Streamlit
-- SQLite
-- Power BI Desktop
+    subgraph measure["3. Measure"]
+        db[("SQLite<br/>data/logs.db")] --> bi["Power BI dashboard"]
+        test["40 test questions"] --> db
+    end
 
-## Setup
+    index --> search
+    cited --> db
+    refuse --> db
+```
 
-1. Create the Azure resources: see [docs/azure_setup.md](docs/azure_setup.md).
-2. Create a virtual environment and install the dependencies:
-   ```powershell
-   python -m venv .venv
-   .venv\Scripts\Activate.ps1
-   pip install -r requirements.txt
-   ```
-   If the project sits in a synced folder (OneDrive, Dropbox), create the venv outside it,
-   e.g. `python -m venv $env:USERPROFILE\.venvs\labour-law-qa`, to avoid syncing thousands of files.
-3. Copy `.env.example` to `.env` and fill in your values.
-4. Check the keys: `python -m scripts.check_services`
-
-5. Save the law PDFs in `data/raw/` as `labour_law_ar.pdf` and `labour_law_en.pdf`, then extract
-   their text to `data/processed/`:
-   ```powershell
-   python -m scripts.ingest
-   ```
-   It takes several minutes on the free tier. If it stops, run it again and it resumes. Don't run
-   two copies at once: the free tier allows about one request per second.
-
-6. Split the text into chunks (free, runs locally):
-   ```powershell
-   python -m scripts.chunk
-   ```
-
-7. Create the embeddings and the two search indexes (about $0.03 the first time):
-   ```powershell
-   python -m scripts.index
-   ```
-   Embeddings are cached in `data/processed/embeddings/`, so reruns only pay for changed text.
-
-8. Start the app, then open http://localhost:8501:
-   ```powershell
-   python -m streamlit run app.py
-   ```
-
-## Chunking
-
-Two strategies are built from the same cleaned text, so the evaluation can compare them:
-
-| Strategy | How it splits |
+| Part | Tool |
 |---|---|
-| By article | One chunk per article, plus one per part of the annexed tables |
-| By tokens | 500 tokens with a 50-token overlap; each chunk lists every article it touches |
-
-- The script stops if articles 1 to 142 aren't all found, in order, in both languages.
-- Neither PDF prints chapter headings. `src/chapters.json` was built from two published copies of
-  the law (Mohamah.net and an ILO English translation), which agree on every article range.
-- Arabic digits are converted to 0-9 so that both kinds of number match in search.
-- Both languages use the effective dates printed in the English PDF. Article 33 is corrected to
-  2007-05-01, the date Law No. 12 of 2007 took effect.
-
-## Source documents
-
-| File | Source | Pages | Latest amendment included |
-|---|---|---|---|
-| `labour_law_ar.pdf` | Qistas, copy dated 2025-07-24 | 76 | Law No. 10 of 2023, in force 2023-06-15 |
-| `labour_law_en.pdf` | Jordanian Ministry of Labour | 66 | Articles effective 2023-06-15 |
-
-Both contain the 142 articles plus annexed tables. The PDFs are not in this repository.
+| Text extraction | Azure AI Document Intelligence, layout model (free tier) |
+| Embeddings and answers | Azure OpenAI: `text-embedding-3-large` and `gpt-4.1-mini` |
+| Search | Azure AI Search (free tier) |
+| App | Streamlit, running locally |
+| Query log and scores | SQLite |
+| Dashboard | Power BI Desktop |
+| Language, tests and linting | Python 3.11+, pytest, ruff |
 
 ## Results
 
@@ -123,9 +102,90 @@ the `eval_runs` and `eval_results` tables in `data/logs.db`.
 
 ## Screenshots
 
-<!-- TODO -->
+<!-- After adding each file to docs/images/, delete the arrows around its line. -->
+<!-- ![Arabic answer with its cited article](docs/images/app_arabic.png) -->
+<!-- ![A question the law doesn't cover](docs/images/app_refusal.png) -->
+<!-- ![Usage dashboard](docs/images/dashboard_usage.png) -->
+<!-- ![Accuracy dashboard](docs/images/dashboard_accuracy.png) -->
 
-## Indexing
+_Coming soon._
+
+## Setup
+
+The commands are for Windows PowerShell, run from the project folder. You need Python 3.11 or later
+and an Azure subscription (Azure for Students works).
+
+**Cost:** extraction and search fit the free tiers. Azure OpenAI bills per token: about $0.03 to
+build the indexes, then about $0.0005 per question.
+
+1. **Create the Azure resources.** Follow [docs/azure_setup.md](docs/azure_setup.md), which includes
+   a budget alert.
+
+2. **Install the project:**
+   ```powershell
+   python -m venv $env:USERPROFILE\.venvs\labour-law-qa
+   & "$env:USERPROFILE\.venvs\labour-law-qa\Scripts\Activate.ps1"
+   pip install -r requirements.txt
+   ```
+   The virtual environment is outside the project so that OneDrive or Dropbox doesn't sync its
+   thousands of files. Run the second line again in every new terminal. If you see
+   `No module named 'azure'`, that step was missed.
+
+3. **Add your keys,** then check them. `.env` is ignored by Git; never commit it.
+   ```powershell
+   Copy-Item .env.example .env
+   # Fill in the values in .env, then:
+   python -m scripts.check_services
+   ```
+
+4. **Add the law.** Save the PDFs in `data/raw/` as `labour_law_ar.pdf` and `labour_law_en.pdf`
+   (see [Source documents](#source-documents)).
+
+5. **Build the search indexes:**
+   ```powershell
+   python -m scripts.ingest   # extract the text (several minutes on the free tier)
+   python -m scripts.chunk    # split it into articles (runs locally)
+   python -m scripts.index    # create embeddings and upload them (about $0.03)
+   ```
+   If `ingest` stops, run it again and it resumes. Don't run two copies at once: the free tier
+   allows about one request per second.
+
+6. **Start the app,** then open http://localhost:8501:
+   ```powershell
+   python -m streamlit run app.py
+   ```
+
+Optional: `python -m eval.run_eval` repeats the evaluation, and `python -m scripts.create_views`
+prepares the dashboard data.
+
+## How it works
+
+### Source documents
+
+| File | Source | Pages | Latest amendment included |
+|---|---|---|---|
+| `labour_law_ar.pdf` | Qistas, copy dated 2025-07-24 | 76 | Law No. 10 of 2023, in force 2023-06-15 |
+| `labour_law_en.pdf` | Jordanian Ministry of Labour | 66 | Articles effective 2023-06-15 |
+
+Both contain the 142 articles plus annexed tables. The PDFs are not in this repository.
+
+### Chunking
+
+Two strategies are built from the same cleaned text, so the evaluation can compare them:
+
+| Strategy | How it splits |
+|---|---|
+| By article | One chunk per article, plus one per part of the annexed tables |
+| By tokens | 500 tokens with a 50-token overlap; each chunk lists every article it touches |
+
+- The script stops if articles 1 to 142 aren't all found, in order, in both languages.
+- Neither PDF prints chapter headings. `src/chapters.json` was built from two published copies of
+  the law (Mohamah.net and an ILO English translation), which agree on every article range.
+- Arabic digits are converted to 0-9 so that both kinds of number match in search.
+- Both languages use the effective dates printed in the English PDF. Article 33 is corrected to
+  2007-05-01, the date Law No. 12 of 2007 took effect.
+
+### Indexing
 
 - Each chunking strategy has its own Azure AI Search index: `labour-law-articles` and
   `labour-law-tokens`.
@@ -134,7 +194,7 @@ the `eval_runs` and `eval_results` tables in `data/logs.db`.
 - Arabic and English text are in separate fields, so each gets its own language analyzer.
 - Embeddings use `text-embedding-3-large` shortened to 1,536 dimensions.
 
-## How an answer is made
+### How an answer is made
 
 1. The question's language is detected, and five articles in that language are retrieved with hybrid
    search. The three best meaning-only matches are always among them, because keyword search can
@@ -149,7 +209,7 @@ the `eval_runs` and `eval_results` tables in `data/logs.db`.
 
 Each question is answered on its own; the app doesn't remember earlier ones.
 
-## Query log
+### Query log
 
 Every question is saved to `data/logs.db`, a SQLite file that stays on your computer.
 
@@ -167,7 +227,7 @@ Every question is saved to `data/logs.db`, a SQLite file that stays on your comp
 
 `python -m scripts.create_views` prepares the query log and evaluation scores for Power BI, as
 SQLite views and as CSV files. [docs/power_bi_guide.md](docs/power_bi_guide.md) explains how to
-load them and build the two pages.
+load them and build two pages: usage and accuracy.
 
 ## Limitations
 
@@ -179,17 +239,35 @@ load them and build the two pages.
   sheet by 1 April); the English has the 2010 wording (prepare statements within four months).
 - The annexed injury and pension tables are extracted as plain text, so a percentage can be
   separated from its row. Answers based on them need checking against the PDF.
+- **The law may have changed.** The copies used here include amendments up to 2023. Later ones, and
+  the regulations and instructions issued under the law, aren't included.
+- **Wording matters.** A question phrased very differently from the law can miss the right article.
+- **The test is small:** 40 questions, not reviewed by a lawyer.
+- **It runs locally for one user.** It has no login or public hosting.
+- **Questions are sent to your Azure resources** and saved in the local log, so don't include
+  private details.
 
-<!-- TODO: finish in step 9 -->
+## Project structure
+
+```
+app.py          Streamlit chat app
+src/            Extraction, chunking, search, answering, logging and evaluation code
+scripts/        Commands for setup and dashboard data
+eval/           Test questions and the evaluation command
+tests/          Automated tests (no Azure calls)
+docs/           Azure setup, Power BI guide and images
+data/           PDFs, extracted text and the query log (stays on your computer)
+```
 
 ## Development
 
 ```powershell
-pytest
-ruff check .
+python -m pytest
+python -m ruff check .
 ```
 
 ## Disclaimer
 
-This project is for learning and demonstration. It is **not legal advice**. Always check the
-official law text or consult a qualified lawyer.
+This project is for learning and demonstration. It is **not legal advice**, and it isn't affiliated
+with the Jordanian Ministry of Labour. Always check the official law text or consult a qualified
+lawyer.
