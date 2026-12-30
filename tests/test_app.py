@@ -1,5 +1,8 @@
 """Tests that the Streamlit page shows answers, refusals and errors (no Azure calls)."""
 
+import sqlite3
+from types import SimpleNamespace
+
 import pytest
 import streamlit as st
 from streamlit.testing.v1 import AppTest
@@ -23,7 +26,7 @@ CHUNK = RetrievedChunk(
 
 
 @pytest.fixture
-def run_app(monkeypatch):
+def run_app(monkeypatch, tmp_path):
     def run(result=None, error=None, config_error=None):
         def fake_answer(*_):
             if error:
@@ -33,9 +36,15 @@ def run_app(monkeypatch):
         def fake_settings():
             if config_error:
                 raise config_error
-            return type("Settings", (), {"refusal_score_threshold": 0.62})()
+            return SimpleNamespace(
+                refusal_score_threshold=0.55,
+                price_chat_input_per_1m=0.4,
+                price_chat_output_per_1m=1.6,
+                price_embedding_per_1m=0.1,
+            )
 
         st.cache_resource.clear()
+        monkeypatch.setattr("src.logging_db.DB_PATH", tmp_path / "logs.db")
         monkeypatch.setattr(src.config, "load_settings", fake_settings)
         monkeypatch.setattr(src.answering, "answer_question", fake_answer)
         monkeypatch.setattr(src.answering, "make_generator", lambda _: None)
@@ -87,3 +96,29 @@ def test_input_unlocks_and_history_is_kept_after_each_answer(run_app):
     assert "How many days?" in page_text(app)
     assert "Second question" in page_text(app)
     assert len(app.expander) == 2
+
+
+def logged_rows(tmp_path) -> list[tuple]:
+    connection = sqlite3.connect(tmp_path / "logs.db")
+    rows = connection.execute("SELECT question, answer, error FROM queries").fetchall()
+    connection.close()
+    return rows
+
+
+def test_answers_and_errors_are_logged_once(run_app, tmp_path):
+    run_app(Answer("How many days?", "en", "14 days", False, 0.7, [CHUNK]))
+    run_app(error=QuestionError("Too long."))
+    assert logged_rows(tmp_path) == [
+        ("How many days?", "14 days", None),
+        ("How many days?", None, "Too long."),
+    ]
+
+
+def test_logging_failure_warns_but_still_shows_the_answer(run_app, monkeypatch):
+    def broken_save(*_):
+        raise sqlite3.OperationalError("database is locked")
+
+    monkeypatch.setattr("src.logging_db.save_query", broken_save)
+    app = run_app(Answer("q", "en", "14 days (Article 61)", False, 0.7, [CHUNK], [61], [], True))
+    assert "14 days" in page_text(app)
+    assert "could not be logged: database is locked" in page_text(app)

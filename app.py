@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import html
+import sqlite3
+import time
 
 import streamlit as st
 from azure.core.exceptions import AzureError
@@ -12,6 +14,7 @@ from scripts.check_services import describe_error
 from src.answering import Answer, QuestionError, answer_question, make_generator
 from src.config import ConfigError, load_settings
 from src.indexing import make_embedder
+from src.logging_db import DB_PATH, answer_record, error_record, prices_from, save_query
 from src.retrieval import RetrievedChunk, make_search_client, retrieve
 
 LABELS = {
@@ -92,16 +95,32 @@ def show_answer(answer: Answer) -> None:
 
 
 def answer_or_explain(question: str) -> Answer | str:
-    """Return the answer, or a message that explains what went wrong."""
+    """Return the answer, or a message that explains what went wrong. Log either one."""
+    started = time.perf_counter()
     try:
         with st.spinner("Searching the law... / جارٍ البحث في القانون..."):
-            return ask(question)
+            result = ask(question)
     except QuestionError as exc:
-        return str(exc)
+        result = str(exc)
     except ConfigError as exc:
-        return f"Configuration problem: {exc}"
+        result = f"Configuration problem: {exc}"
     except (AzureError, OpenAIError) as exc:
-        return f"Azure problem: {describe_error(exc)}"
+        result = f"Azure problem: {describe_error(exc)}"
+    log_result(question, result, round((time.perf_counter() - started) * 1000))
+    return result
+
+
+def log_result(question: str, result: Answer | str, latency_ms: int) -> None:
+    """Save the result. A logging problem is shown, but never costs the user their answer."""
+    st.session_state.log_problem = None
+    try:
+        if isinstance(result, Answer):
+            prices = prices_from(load_services()[0])
+            save_query(answer_record(result, latency_ms, prices), result.chunks, DB_PATH)
+        else:
+            save_query(error_record(question, latency_ms, result), [], DB_PATH)
+    except (sqlite3.Error, OSError) as exc:
+        st.session_state.log_problem = f"This question could not be logged: {exc}"
 
 
 def show_result(result: Answer | str) -> None:
@@ -122,6 +141,9 @@ def main() -> None:
     for question, result in history:
         st.chat_message("user").write(question)
         show_result(result)
+
+    if log_problem := st.session_state.get("log_problem"):
+        st.warning(log_problem)
 
     # Sending a new question makes Streamlit restart the page, which would drop an unfinished
     # answer. So the input stays disabled until the current question is answered.

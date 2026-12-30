@@ -5,7 +5,7 @@
 >
 > ⚠️ **This is not legal advice.**
 
-_Status: in progress (step 5 of 9: question answering and chat app)._
+_Status: in progress (step 6 of 9: query logging)._
 
 ## Problem
 
@@ -119,6 +119,20 @@ Both contain the 142 articles plus annexed tables. The PDFs are not in this repo
 4. Citations of articles that weren't retrieved, and answers without a citation, are flagged.
 
 Each question is answered on its own; the app doesn't remember earlier ones.
+
+## Query log
+
+Every question is saved to `data/logs.db`, a SQLite file that stays on your computer.
+
+| Table | One row per | Contents |
+|---|---|---|
+| `queries` | Question | Time (UTC), question, language, answer, refusal and who refused (score or model), best score, cited articles, response time, tokens, estimated cost, error |
+| `retrieved_chunks` | Article retrieved for a question | Position, chunk id, article numbers, hybrid score, meaning-only score |
+
+- Failed questions are logged with their error; their tokens and cost are left empty.
+- Costs are estimates from the `PRICE_...` settings in `.env`, not Azure's bill.
+- If logging fails, the app shows a warning and still gives the answer.
+- To start over, close the app and delete `data/logs.db`.
 
 ## Limitations
 

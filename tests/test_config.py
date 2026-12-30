@@ -66,7 +66,7 @@ def test_invalid_embedding_dimensions_raise(bad_value):
         load_settings(full_env(EMBEDDING_DIMENSIONS=bad_value))
 
 
-@pytest.mark.parametrize("bad_value", ["abc", "-0.1"])
+@pytest.mark.parametrize("bad_value", ["abc", "-0.1", "nan"])
 def test_invalid_threshold_raises(bad_value):
     with pytest.raises(ConfigError, match="REFUSAL_SCORE_THRESHOLD"):
         load_settings(full_env(REFUSAL_SCORE_THRESHOLD=bad_value))

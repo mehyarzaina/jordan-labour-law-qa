@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import os
 import re
 from collections.abc import Mapping
@@ -25,6 +26,9 @@ OPTIONAL_DEFAULTS = {
     "EMBEDDING_DIMENSIONS": "1536",
     "AZURE_SEARCH_INDEX_NAME": "labour-law",
     "REFUSAL_SCORE_THRESHOLD": "0.55",
+    "PRICE_CHAT_INPUT_PER_1M": "0.40",
+    "PRICE_CHAT_OUTPUT_PER_1M": "1.60",
+    "PRICE_EMBEDDING_PER_1M": "0.143",
 }
 
 
@@ -49,6 +53,9 @@ class Settings:
     search_key: str
     search_index_name: str
     refusal_score_threshold: float
+    price_chat_input_per_1m: float
+    price_chat_output_per_1m: float
+    price_embedding_per_1m: float
 
 
 def _is_unset(value: str | None) -> bool:
@@ -58,14 +65,15 @@ def _is_unset(value: str | None) -> bool:
     return value.strip() == "" or PLACEHOLDER.search(value) is not None
 
 
-def _parse_threshold(raw: str) -> float:
+def _parse_non_negative(key: str, raw: str) -> float:
     try:
-        threshold = float(raw)
+        value = float(raw)
     except ValueError as exc:
-        raise ConfigError(f"REFUSAL_SCORE_THRESHOLD must be a number, got {raw!r}.") from exc
-    if threshold < 0:
-        raise ConfigError(f"REFUSAL_SCORE_THRESHOLD must be >= 0, got {threshold}.")
-    return threshold
+        raise ConfigError(f"{key} must be a number, got {raw!r}.") from exc
+    # Written this way round so that "nan" is rejected too.
+    if not 0 <= value < math.inf:
+        raise ConfigError(f"{key} must be 0 or more, got {raw!r}.")
+    return value
 
 
 def _parse_dimensions(raw: str) -> int:
@@ -95,6 +103,9 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
             return OPTIONAL_DEFAULTS[key]
         return value.strip()
 
+    def get_number(key: str) -> float:
+        return _parse_non_negative(key, get(key))
+
     return Settings(
         docintel_endpoint=get("AZURE_DOCINTEL_ENDPOINT"),
         docintel_key=get("AZURE_DOCINTEL_KEY"),
@@ -107,5 +118,8 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         search_endpoint=get("AZURE_SEARCH_ENDPOINT"),
         search_key=get("AZURE_SEARCH_KEY"),
         search_index_name=get("AZURE_SEARCH_INDEX_NAME"),
-        refusal_score_threshold=_parse_threshold(get("REFUSAL_SCORE_THRESHOLD")),
+        refusal_score_threshold=get_number("REFUSAL_SCORE_THRESHOLD"),
+        price_chat_input_per_1m=get_number("PRICE_CHAT_INPUT_PER_1M"),
+        price_chat_output_per_1m=get_number("PRICE_CHAT_OUTPUT_PER_1M"),
+        price_embedding_per_1m=get_number("PRICE_EMBEDDING_PER_1M"),
     )
