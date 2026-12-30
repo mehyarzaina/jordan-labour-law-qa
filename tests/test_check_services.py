@@ -1,6 +1,10 @@
 """Tests for the error handling in the service check script (no network calls)."""
 
-from azure.core.exceptions import ClientAuthenticationError, ServiceRequestError
+from azure.core.exceptions import (
+    ClientAuthenticationError,
+    ServiceRequestError,
+    ServiceResponseError,
+)
 from azure.search.documents.indexes.models import SearchServiceStatistics
 from openai import NotFoundError
 
@@ -23,6 +27,10 @@ def test_run_check_turns_exception_into_fail():
 
 def test_auth_error_mentions_key():
     assert "Key rejected" in describe_error(ClientAuthenticationError("401"))
+
+
+def test_dropped_connection_says_try_again():
+    assert "try again" in describe_error(ServiceResponseError("Connection aborted."))
 
 
 def test_openai_not_found_mentions_deployment():

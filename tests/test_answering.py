@@ -1,6 +1,14 @@
 """Tests for the refusal rule and citation checks with fake services (no Azure calls)."""
 
+import json
+from http.client import RemoteDisconnected
+from io import BytesIO
+
 import pytest
+import requests
+from azure.core.credentials import AzureKeyCredential
+from azure.search.documents import SearchClient
+from urllib3.exceptions import ProtocolError
 
 from src.answering import (
     MAX_QUESTION_LENGTH,
@@ -189,3 +197,24 @@ def test_order_is_unchanged_when_both_searches_agree():
 def test_retrieve_with_no_results():
     result, _ = search([], [])
     assert result == Retrieval([], 0.0)
+
+
+def test_search_is_sent_again_after_a_dropped_connection(monkeypatch):
+    attempts = []
+
+    def drop_first_connection(*_, **__):
+        attempts.append(1)
+        if len(attempts) == 1:
+            dropped = RemoteDisconnected("Remote end closed connection without response")
+            raise requests.ConnectionError(ProtocolError("Connection aborted.", dropped))
+        reply = requests.Response()
+        reply.status_code = 200
+        reply.headers["Content-Type"] = "application/json"
+        reply.raw = BytesIO(json.dumps({"value": [make_result(61, 0.7)]}).encode())
+        return reply
+
+    monkeypatch.setattr(requests.Session, "request", drop_first_connection)
+    client = SearchClient("https://example.search.windows.net", "index", AzureKeyCredential("x"))
+    result = retrieve("سؤال", "ar", lambda texts: [[0.1]], client)
+    assert [chunk.articles for chunk in result.chunks] == [[61]]
+    assert len(attempts) == 3  # one dropped, then the hybrid and the meaning-only search

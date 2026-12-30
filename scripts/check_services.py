@@ -22,6 +22,7 @@ from azure.core.exceptions import (
     HttpResponseError,
     ResourceNotFoundError,
     ServiceRequestError,
+    ServiceResponseError,
 )
 from azure.search.documents.indexes import SearchIndexClient
 from azure.search.documents.indexes.models import SearchServiceStatistics
@@ -58,6 +59,8 @@ def describe_error(exc: Exception) -> str:
         return "Request timed out. Check your network connection and try again."
     if isinstance(exc, ServiceRequestError | APIConnectionError):
         return "Could not reach the service. Check the endpoint URL and your network."
+    if isinstance(exc, ServiceResponseError):
+        return "The connection was dropped before the service replied. Please try again."
     if isinstance(exc, HttpResponseError | APIStatusError):
         status = getattr(exc, "status_code", None)
         return f"Service returned an error (HTTP {status}): {exc}"

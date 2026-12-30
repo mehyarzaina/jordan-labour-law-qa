@@ -110,6 +110,9 @@ def retrieve(
         ],
         "filter": f"language eq '{language}'",
         "select": [*RETURNED_FIELDS, text_field],
+        # The SDK doesn't resend POST requests after a dropped connection. A search only reads, so
+        # it is safe to resend.
+        "retry_on_methods": ["POST"],
     }
     hybrid = list(
         client.search(search_text=question, search_fields=[text_field], top=top_k, **shared_options)
