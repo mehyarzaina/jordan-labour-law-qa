@@ -46,10 +46,8 @@ services sit close together, and so you can delete everything at the end by dele
   - Same resource group and region
   - Pricing tier: **Free F0** for now
 - [ ] **Know this limit:** F0 only analyzes the **first 2 pages of each request**. It gives
-  500 free pages per month. A full law PDF will need one of the two options below; we choose in step 2:
-  1. Switch the resource to **S0**. The layout model costs about $10 per 1,000 pages,
-     so a 100-page law costs about $1. You can change the tier later under the resource's *Pricing tier*.
-  2. Stay on F0 and send the PDF two pages at a time. This stays free but is slower and more code.
+  500 free pages per month. `scripts/ingest.py` requests two pages at a time, so F0 is enough
+  for both law PDFs (142 pages).
 - [ ] Copy: **Keys and Endpoint** → `AZURE_DOCINTEL_ENDPOINT` and `AZURE_DOCINTEL_KEY`.
 
 ## 5. Azure OpenAI (billed per token, no free tier)

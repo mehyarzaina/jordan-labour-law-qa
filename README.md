@@ -5,7 +5,7 @@
 >
 > ⚠️ **This is not legal advice.**
 
-_Status: in progress (step 1 of 9: project setup)._
+_Status: in progress (step 2 of 9: ingestion)._
 
 ## Problem
 
@@ -39,7 +39,24 @@ _Status: in progress (step 1 of 9: project setup)._
 3. Copy `.env.example` to `.env` and fill in your values.
 4. Check the keys: `python -m scripts.check_services`
 
-<!-- TODO: ingestion, indexing and run steps -->
+5. Save the law PDFs in `data/raw/` as `labour_law_ar.pdf` and `labour_law_en.pdf`, then extract
+   their text to `data/processed/`:
+   ```powershell
+   python -m scripts.ingest
+   ```
+   It takes several minutes on the free tier. If it stops, run it again and it resumes. Don't run
+   two copies at once: the free tier allows about one request per second.
+
+<!-- TODO: indexing and run steps -->
+
+## Source documents
+
+| File | Source | Pages | Latest amendment included |
+|---|---|---|---|
+| `labour_law_ar.pdf` | Qistas, copy dated 2025-07-24 | 76 | Law No. 10 of 2023, in force 2023-06-15 |
+| `labour_law_en.pdf` | Jordanian Ministry of Labour | 66 | Articles effective 2023-06-15 |
+
+Both contain the 142 articles plus annexed tables. The PDFs are not in this repository.
 
 ## Results
 
