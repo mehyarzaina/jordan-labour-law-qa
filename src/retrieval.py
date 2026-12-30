@@ -13,6 +13,8 @@ from src.config import Settings
 from src.indexing import EmbedTexts, index_name
 
 TOP_K = 5
+# The best meaning-only matches are always kept among the top k.
+VECTOR_KEPT = 3
 # How many vector matches Azure considers before merging them with the keyword matches.
 VECTOR_CANDIDATES = 50
 RETURNED_FIELDS = ["id", "articles", "references", "title", "pages", "effective_date"]
@@ -27,7 +29,10 @@ class RetrievedChunk:
     pages: list[int]
     effective_date: str | None
     text: str
-    score: float
+    # Hybrid score, or None if only the meaning-only search found this chunk.
+    score: float | None
+    # Meaning-only score, or None if this chunk isn't one of the best meaning-only matches.
+    similarity: float | None = None
 
     @property
     def label(self) -> str:
@@ -57,37 +62,58 @@ def make_search_client(settings: Settings, strategy: str = "by_article") -> Sear
     )
 
 
+def to_chunk(
+    result: dict, text_field: str, score: float | None, similarity: float | None
+) -> RetrievedChunk:
+    return RetrievedChunk(
+        **{name: result[name] for name in RETURNED_FIELDS},
+        text=result[text_field],
+        score=score,
+        similarity=similarity,
+    )
+
+
+def merge_results(
+    hybrid: list[dict], vector: list[dict], text_field: str, top_k: int
+) -> list[RetrievedChunk]:
+    """Take the best hybrid results, but always keep every result in `vector`.
+
+    Keyword search can push the right article out when the question uses other words than the
+    law, such as "boss" for "employer".
+    """
+    scores = {result["id"]: result["@search.score"] for result in hybrid}
+    similarities = {result["id"]: result["@search.score"] for result in vector}
+    free_places = top_k - len(similarities)
+    kept = []
+    for result in hybrid:
+        if result["id"] not in similarities:
+            if free_places <= 0:
+                continue
+            free_places -= 1
+        kept.append(result)
+    kept += [result for result in vector if result["id"] not in scores]
+    return [to_chunk(r, text_field, scores.get(r["id"]), similarities.get(r["id"])) for r in kept]
+
+
 def retrieve(
     question: str, language: str, embed: EmbedTexts, client: SearchClient, top_k: int = TOP_K
 ) -> Retrieval:
-    """Run a hybrid search in the question's language."""
-    vector_query = VectorizedQuery(
-        vector=embed([question])[0], k_nearest_neighbors=VECTOR_CANDIDATES, fields="embedding"
-    )
+    """Search in the question's language, by keyword and meaning together and by meaning alone."""
     text_field = f"text_{language}"
-    language_filter = f"language eq '{language}'"
-    hybrid_results = client.search(
-        search_text=question,
-        search_fields=[text_field],
-        vector_queries=[vector_query],
-        filter=language_filter,
-        select=[*RETURNED_FIELDS, text_field],
-        top=top_k,
+    shared_options = {
+        "vector_queries": [
+            VectorizedQuery(
+                vector=embed([question])[0],
+                k_nearest_neighbors=VECTOR_CANDIDATES,
+                fields="embedding",
+            )
+        ],
+        "filter": f"language eq '{language}'",
+        "select": [*RETURNED_FIELDS, text_field],
+    }
+    hybrid = list(
+        client.search(search_text=question, search_fields=[text_field], top=top_k, **shared_options)
     )
-    chunks = [
-        RetrievedChunk(
-            **{name: result[name] for name in RETURNED_FIELDS},
-            text=result[text_field],
-            score=result["@search.score"],
-        )
-        for result in hybrid_results
-    ]
-    best_match = client.search(
-        search_text=None,
-        vector_queries=[vector_query],
-        filter=language_filter,
-        select=["id"],
-        top=1,
-    )
-    similarities = [result["@search.score"] for result in best_match]
-    return Retrieval(chunks, max(similarities, default=0.0))
+    vector = list(client.search(search_text=None, top=min(VECTOR_KEPT, top_k), **shared_options))
+    best_similarity = max((result["@search.score"] for result in vector), default=0.0)
+    return Retrieval(merge_results(hybrid, vector, text_field, top_k), best_similarity)

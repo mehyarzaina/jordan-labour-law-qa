@@ -143,25 +143,49 @@ class FakeSearchClient:
         return self.results[options["search_text"] is not None]
 
 
-def test_retrieve_uses_the_vector_score_and_language_field():
-    document = {
-        "id": "ar-article-61",
-        "articles": [61],
-        "references": ["المادة 61"],
+def make_result(article: int, score: float) -> dict:
+    return {
+        "id": f"ar-article-{article}",
+        "articles": [article],
+        "references": [f"المادة {article}"],
         "title": "",
         "pages": [20],
         "effective_date": None,
         "text_ar": "نص",
-        "@search.score": 0.03,
+        "@search.score": score,
     }
-    client = FakeSearchClient([document], [{"id": "ar-article-61", "@search.score": 0.71}])
-    result = retrieve("سؤال", "ar", lambda texts: [[0.1]], client)
+
+
+def search(hybrid: list[dict], vector: list[dict]) -> tuple[Retrieval, FakeSearchClient]:
+    client = FakeSearchClient(hybrid, vector)
+    return retrieve("سؤال", "ar", lambda texts: [[0.1]], client), client
+
+
+def test_retrieve_uses_the_vector_score_and_language_field():
+    result, client = search([make_result(61, 0.03)], [make_result(61, 0.71)])
     assert result.best_similarity == 0.71
-    assert result.chunks[0].text == "نص"
-    assert result.chunks[0].label == "المادة 61"
+    (chunk,) = result.chunks
+    assert (chunk.text, chunk.label) == ("نص", "المادة 61")
+    assert (chunk.score, chunk.similarity) == (0.03, 0.71)
     assert all(call["filter"] == "language eq 'ar'" for call in client.calls)
 
 
+def test_best_vector_matches_are_kept_when_keyword_search_ranks_them_low():
+    hybrid = [make_result(n, 0.03) for n in (1, 2, 3, 4, 5)]
+    vector = [make_result(29, 0.59), make_result(2, 0.58), make_result(30, 0.57)]
+    result, _ = search(hybrid, vector)
+    # 1 and 3 are the best hybrid-only results; 4 and 5 make room for 29 and 30.
+    assert [chunk.articles[0] for chunk in result.chunks] == [1, 2, 3, 29, 30]
+    assert result.chunks[3].score is None
+    assert result.chunks[3].similarity == 0.59
+
+
+def test_order_is_unchanged_when_both_searches_agree():
+    hybrid = [make_result(n, 0.03) for n in (1, 2, 3, 4, 5)]
+    result, _ = search(hybrid, [make_result(n, 0.7) for n in (3, 1, 2)])
+    assert [chunk.articles[0] for chunk in result.chunks] == [1, 2, 3, 4, 5]
+
+
 def test_retrieve_with_no_results():
-    result = retrieve("question", "en", lambda texts: [[0.1]], FakeSearchClient([], []))
+    result, _ = search([], [])
     assert result == Retrieval([], 0.0)

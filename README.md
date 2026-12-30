@@ -107,19 +107,21 @@ Both contain the 142 articles plus annexed tables. The PDFs are not in this repo
 
 ## How an answer is made
 
-1. The question's language is detected, and the five best articles in that language are retrieved.
-2. If the best vector score is below `REFUSAL_SCORE_THRESHOLD`, the app says "I don't know" without
-   calling the chat model. The hybrid score isn't used for this: it only reflects rank, so it is
-   just as high for questions the law doesn't cover.
-3. Otherwise the model answers from those articles only and cites them. It can also refuse.
+1. The question's language is detected, and five articles in that language are retrieved with hybrid
+   search. The three best meaning-only matches are always among them, because keyword search can
+   push out the right article when the question uses other words than the law ("boss" for
+   "employer").
+2. If the best meaning-only score is below `REFUSAL_SCORE_THRESHOLD`, the app says "I don't know"
+   without calling the chat model. The hybrid score isn't used for this: it only reflects rank, so
+   it is just as high for questions the law doesn't cover.
+3. Otherwise the model answers from those articles only and cites them, or refuses if they don't
+   contain the answer. The threshold is low, so the model makes most of the refusals.
 4. Citations of articles that weren't retrieved, and answers without a citation, are flagged.
 
 Each question is answered on its own; the app doesn't remember earlier ones.
 
 ## Limitations
 
-- **Some covered questions are refused.** For example, "What should I do if my boss sexually
-  harasses me?" is refused in English, although Article 29 covers it and the Arabic question works.
 - **The English translation can mislead.** Its Article 61 reads as if 21 days of annual leave need
   an agreement as well as five years of service. The Arabic requires only the five years.
 - **Article 118 differs between the two PDFs.** The Arabic has the older wording (send the balance
