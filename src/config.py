@@ -22,6 +22,7 @@ REQUIRED_KEYS = (
 
 OPTIONAL_DEFAULTS = {
     "AZURE_OPENAI_API_VERSION": "2024-10-21",
+    "EMBEDDING_DIMENSIONS": "1536",
     "AZURE_SEARCH_INDEX_NAME": "labour-law",
     "REFUSAL_SCORE_THRESHOLD": "0.02",
 }
@@ -42,6 +43,7 @@ class Settings:
     openai_key: str
     openai_api_version: str
     embedding_deployment: str
+    embedding_dimensions: int
     chat_deployment: str
     search_endpoint: str
     search_key: str
@@ -64,6 +66,13 @@ def _parse_threshold(raw: str) -> float:
     if threshold < 0:
         raise ConfigError(f"REFUSAL_SCORE_THRESHOLD must be >= 0, got {threshold}.")
     return threshold
+
+
+def _parse_dimensions(raw: str) -> int:
+    # 3072 is the full size of text-embedding-3-large, the model this project uses.
+    if not raw.isdecimal() or not 1 <= int(raw) <= 3072:
+        raise ConfigError(f"EMBEDDING_DIMENSIONS must be a whole number up to 3072, got {raw!r}.")
+    return int(raw)
 
 
 def load_settings(env: Mapping[str, str] | None = None) -> Settings:
@@ -93,6 +102,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         openai_key=get("AZURE_OPENAI_KEY"),
         openai_api_version=get("AZURE_OPENAI_API_VERSION"),
         embedding_deployment=get("AZURE_OPENAI_EMBEDDING_DEPLOYMENT"),
+        embedding_dimensions=_parse_dimensions(get("EMBEDDING_DIMENSIONS")),
         chat_deployment=get("AZURE_OPENAI_CHAT_DEPLOYMENT"),
         search_endpoint=get("AZURE_SEARCH_ENDPOINT"),
         search_key=get("AZURE_SEARCH_KEY"),

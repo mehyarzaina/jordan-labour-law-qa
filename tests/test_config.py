@@ -60,6 +60,12 @@ def test_custom_threshold_is_parsed():
     assert settings.refusal_score_threshold == pytest.approx(0.5)
 
 
+@pytest.mark.parametrize("bad_value", ["abc", "0", "4000", "-5"])
+def test_invalid_embedding_dimensions_raise(bad_value):
+    with pytest.raises(ConfigError, match="EMBEDDING_DIMENSIONS"):
+        load_settings(full_env(EMBEDDING_DIMENSIONS=bad_value))
+
+
 @pytest.mark.parametrize("bad_value", ["abc", "-0.1"])
 def test_invalid_threshold_raises(bad_value):
     with pytest.raises(ConfigError, match="REFUSAL_SCORE_THRESHOLD"):

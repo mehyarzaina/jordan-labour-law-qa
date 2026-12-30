@@ -5,7 +5,7 @@
 >
 > ⚠️ **This is not legal advice.**
 
-_Status: in progress (step 3 of 9: chunking)._
+_Status: in progress (step 4 of 9: indexing)._
 
 ## Problem
 
@@ -52,7 +52,13 @@ _Status: in progress (step 3 of 9: chunking)._
    python -m scripts.chunk
    ```
 
-<!-- TODO: indexing and run steps -->
+7. Create the embeddings and the two search indexes (about $0.03 the first time):
+   ```powershell
+   python -m scripts.index
+   ```
+   Embeddings are cached in `data/processed/embeddings/`, so reruns only pay for changed text.
+
+<!-- TODO: run steps -->
 
 ## Chunking
 
@@ -86,6 +92,15 @@ Both contain the 142 articles plus annexed tables. The PDFs are not in this repo
 ## Screenshots
 
 <!-- TODO -->
+
+## Indexing
+
+- Each chunking strategy has its own Azure AI Search index: `labour-law-articles` and
+  `labour-law-tokens`.
+- Both support hybrid search: keyword search matches exact words, vector search matches meaning,
+  and Azure merges the two rankings.
+- Arabic and English text are in separate fields, so each gets its own language analyzer.
+- Embeddings use `text-embedding-3-large` shortened to 1,536 dimensions.
 
 ## Limitations
 
