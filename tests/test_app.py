@@ -1,6 +1,7 @@
 """Tests that the Streamlit page shows answers, refusals and errors (no Azure calls)."""
 
 import sqlite3
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
@@ -27,7 +28,7 @@ CHUNK = RetrievedChunk(
 
 @pytest.fixture
 def run_app(monkeypatch, tmp_path):
-    def run(result=None, error=None, config_error=None):
+    def run(result=None, error=None, config_error=None, question="How many days?"):
         def fake_answer(*_):
             if error:
                 raise error
@@ -52,22 +53,33 @@ def run_app(monkeypatch, tmp_path):
         monkeypatch.setattr("src.indexing.make_embedder", lambda _: None)
         monkeypatch.setattr("src.retrieval.make_search_client", lambda _: None)
         app = AppTest.from_file("../app.py", default_timeout=20).run()
-        return app.chat_input[0].set_value("How many days?").run()
+        return app.chat_input[0].set_value(question).run()
 
     return run
+
+
+def button(app, label: str):
+    return next(b for b in app.button if b.label == label)
 
 
 def page_text(app) -> str:
     return "\n".join(element.value for element in [*app.markdown, *app.warning, *app.error])
 
 
-def test_answer_shows_disclaimer_sources_and_escaped_article(run_app):
+def test_answer_shows_disclaimer_cited_article_and_escaped_text(run_app):
     app = run_app(Answer("q", "en", "14 days (Article 61)", False, 0.7, [CHUNK], [61], [], True))
     assert not app.exception
     assert "This is not legal advice" in page_text(app)
-    assert "Sources: Article 61" in page_text(app)
-    assert app.expander[0].label == "Article 61 - Annual leave"
+    assert [expander.label for expander in app.expander] == ["Article 61 - Annual leave"]
     assert "Law &lt;b&gt;text&lt;/b&gt;" in page_text(app)
+
+
+def test_uncited_text_is_grouped_after_the_cited_article(run_app):
+    others = [replace(CHUNK, id=f"en-article-{n}", articles=[n]) for n in (59, 60)]
+    chunks = [others[0], CHUNK, others[1]]
+    app = run_app(Answer("q", "en", "14 days (Article 61)", False, 0.7, chunks, [61], [], True))
+    labels = [expander.label for expander in app.expander]
+    assert labels == ["Article 61 - Annual leave", "Other text found (2)"]
 
 
 def test_refusal_shows_no_sources(run_app):
@@ -85,9 +97,38 @@ def test_unverified_and_missing_citations_are_flagged(run_app):
 
 def test_errors_are_shown_instead_of_crashing(run_app):
     app = run_app(error=QuestionError("Please type a question."))
-    assert app.error[0].value == "Please type a question."
+    assert "Try a shorter or clearer one" in page_text(app)
+    assert "Please type a question." in page_text(app)
     app = run_app(config_error=ConfigError("Missing AZURE_SEARCH_KEY"))
-    assert "Missing AZURE_SEARCH_KEY" in app.error[0].value
+    assert "Something went wrong" in page_text(app)
+    assert "Missing AZURE_SEARCH_KEY" in page_text(app)
+
+
+def test_error_message_is_in_the_language_of_the_question(run_app):
+    app = run_app(error=QuestionError("Too long."), question="كم يوم؟")
+    assert "تعذّرت الإجابة" in page_text(app)
+
+
+def test_question_text_is_escaped(run_app):
+    app = run_app(Answer("q", "en", "I don't know.", True, 0.5, []), question="<b>Hi</b>")
+    assert "&lt;b&gt;Hi&lt;/b&gt;" in page_text(app)
+
+
+def test_example_question_is_asked_when_clicked(run_app):
+    app = run_app(Answer("q", "en", "I don't know.", True, 0.5, []))
+    button(app, "New chat").click().run()
+    button(app, "How is overtime paid?").click().run()
+    assert "How is overtime paid?" in page_text(app)
+    assert "I don't know." in page_text(app)
+
+
+def test_new_chat_clears_the_screen_but_not_the_log(run_app, tmp_path):
+    app = run_app(Answer("How many days?", "en", "14 days", False, 0.7, [CHUNK]))
+    button(app, "New chat").click().run()
+    assert "How many days?" not in page_text(app)
+    assert "Ask about your rights at work" in page_text(app)
+    assert button(app, "New chat").disabled
+    assert logged_rows(tmp_path) == [("How many days?", "14 days", None)]
 
 
 def test_input_unlocks_and_history_is_kept_after_each_answer(run_app):

@@ -1,0 +1,45 @@
+/* Streamlit's own top bar would cover the app's header. */
+[data-testid="stHeader"] { display: none; }
+[data-testid="stMainBlockContainer"] { padding-top: 0; padding-bottom: 2rem; }
+
+/* Streamlit pulls the next element up over custom text by default. */
+[data-testid="stMarkdownContainer"] { margin-bottom: 0; }
+
+/* The wrapper must be the sticky part: the header itself can't leave its wrapper. */
+[data-testid="stLayoutWrapper"]:has(> .st-key-header) { position: sticky; top: 0; z-index: 10; }
+.st-key-header {
+  padding: 0.75rem 0;
+  background: #ffffff;
+  border-bottom: 1px solid #e3e8e5;
+}
+.brand { font-weight: 600; line-height: 1.4; }
+.brand span { display: block; font-size: 0.8rem; font-weight: 400; color: #5d6962; }
+
+.question {
+  width: fit-content;
+  max-width: 78%;
+  margin: 1.25rem 0 0.25rem auto;
+  padding: 0.55rem 1rem;
+  border-radius: 14px 14px 4px 14px;
+  background: #1f5a43;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+.answer { line-height: 1.75; text-align: start; overflow-wrap: anywhere; }
+.note { font-size: 0.85rem; color: #5d6962; text-align: start; }
+.flag { font-size: 0.9rem; color: #7a4a08; text-align: start; }
+.law { font-size: 0.92rem; line-height: 1.75; text-align: start; overflow-wrap: anywhere; }
+.law-title { margin-top: 0.75rem; font-weight: 600; text-align: start; }
+.welcome { margin: 16vh 0 0.5rem; font-size: 1.35rem; font-weight: 600; line-height: 1.6; }
+.disclaimer { font-size: 0.78rem; color: #5d6962; text-align: center; }
+
+[class*="st-key-reply-"] { gap: 0.6rem; }
+[class*="st-key-reply-"] summary { min-height: 0; padding-block: 0.4rem; }
+[class*="st-key-reply-"] summary p { font-size: 0.9rem; color: #1f5a43; }
+
+/* Follow the direction of whatever is being typed. */
+[data-testid="stChatInputTextArea"] { unicode-bidi: plaintext; text-align: start; }
+
+/* Arabic replies: put the arrow and the label of each source on the right. */
+[class*="st-key-reply-ar"] { direction: rtl; }
+[class*="st-key-reply-ar"] summary { text-align: right; }

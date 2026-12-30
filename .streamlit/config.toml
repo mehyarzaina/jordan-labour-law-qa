@@ -1,0 +1,26 @@
+[server]
+# Serves the font files in static/, so the app doesn't load them from the internet.
+enableStaticServing = true
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#1f5a43"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f4f6f5"
+textColor = "#1d2521"
+borderColor = "#d5dcd8"
+font = "'IBM Plex Sans Arabic', 'Segoe UI', sans-serif"
+baseRadius = "8px"
+
+[[theme.fontFaces]]
+family = "IBM Plex Sans Arabic"
+url = "app/static/IBMPlexSansArabic-Regular.woff2"
+weight = "400"
+
+[[theme.fontFaces]]
+family = "IBM Plex Sans Arabic"
+url = "app/static/IBMPlexSansArabic-SemiBold.woff2"
+weight = "600"

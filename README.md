@@ -256,6 +256,7 @@ src/            Extraction, chunking, search, answering, logging and evaluation 
 scripts/        Commands for setup and dashboard data
 eval/           Test questions and the evaluation command
 tests/          Automated tests (no Azure calls)
+static/         The app's styles and font
 docs/           Azure setup, Power BI guide and images
 data/           PDFs, extracted text and the query log (stays on your computer)
 ```
@@ -266,6 +267,11 @@ data/           PDFs, extracted text and the query log (stays on your computer)
 python -m pytest
 python -m ruff check .
 ```
+
+## Credits
+
+The app uses the [IBM Plex Sans Arabic](https://github.com/IBM/plex) font, under the
+[SIL Open Font License](static/IBMPlexSansArabic-LICENSE.txt).
 
 ## Disclaimer
 
