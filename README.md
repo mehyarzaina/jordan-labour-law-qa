@@ -155,8 +155,8 @@ build the indexes, then about $0.0005 per question.
    python -m streamlit run app.py
    ```
 
-Optional: `python -m eval.run_eval` repeats the evaluation, and `python -m scripts.create_views`
-prepares the dashboard data.
+Optional: `python -m eval.run_eval` repeats the evaluation. Run `python -m scripts.create_views`
+afterwards to update the dashboard data.
 
 ## How it works
 
@@ -225,9 +225,10 @@ Every question is saved to `data/logs.db`, a SQLite file that stays on your comp
 
 ## Dashboard
 
-`python -m scripts.create_views` prepares the query log and evaluation scores for Power BI, as
-SQLite views and as CSV files. [docs/power_bi_guide.md](docs/power_bi_guide.md) explains how to
-load them and build two pages: usage and accuracy.
+After every question, the app updates the dashboard data (SQLite views and CSV files), so Power BI
+only needs a click on **Refresh**. After an evaluation, run `python -m scripts.create_views`.
+[docs/power_bi_guide.md](docs/power_bi_guide.md) explains how to load the data and build two pages:
+usage and accuracy.
 
 ## Limitations
 

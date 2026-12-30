@@ -1,6 +1,7 @@
 """Prepare the query log and evaluation scores for Power BI.
 
-Run from the project root, after using the app or running the evaluation:
+The app does this after every question. Run it yourself after an evaluation, or if the app couldn't
+update the files:
     python -m scripts.create_views
 
 Creates the views in data/logs.db, for an ODBC connection, and saves a copy of each as a CSV file
@@ -48,16 +49,21 @@ def export_view(connection: sqlite3.Connection, view: str, folder: Path) -> int:
     return len(rows)
 
 
+def update_power_bi_data() -> dict[str, int]:
+    """Create the views and export them. Return the number of rows in each."""
+    with closing(
+        sqlite3.connect(logging_db.DB_PATH, timeout=logging_db.LOCK_TIMEOUT_SECONDS)
+    ) as connection:
+        create_views(connection)
+        return {view: export_view(connection, view, CSV_DIR) for view in VIEW_NAMES}
+
+
 def main() -> int:
     if not logging_db.DB_PATH.exists():
         print(f"{logging_db.DB_PATH} not found. Ask a question in the app first.")
         return 1
     try:
-        with closing(
-            sqlite3.connect(logging_db.DB_PATH, timeout=logging_db.LOCK_TIMEOUT_SECONDS)
-        ) as connection:
-            create_views(connection)
-            counts = {view: export_view(connection, view, CSV_DIR) for view in VIEW_NAMES}
+        counts = update_power_bi_data()
     except (sqlite3.Error, OSError) as exc:
         print(f"ERROR: {exc}")
         return 1

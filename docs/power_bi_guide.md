@@ -6,14 +6,16 @@ chunking strategies compare).
 ## 1. Prepare the data
 
 Ask at least 20 questions in the app first, in both languages and over a few days. Don't type
-private details: the dashboard shows the question text. Then activate the virtual environment from
-the README's setup steps (otherwise you get `No module named 'azure'`) and run:
+private details: the dashboard shows the question text.
+
+The app updates the dashboard data after every question. Only after running the evaluation, activate
+the virtual environment from the README's setup steps and update it yourself:
 
 ```powershell
 python -m scripts.create_views
 ```
 
-It creates four views in `data/logs.db` and saves a copy of each as a CSV file in `data/power_bi/`.
+Either way, you get four views in `data/logs.db` and a copy of each as a CSV file in `data/power_bi/`.
 
 | View | One row per | Used on |
 |---|---|---|
@@ -116,8 +118,8 @@ Start the percentage axes at 0, so small differences don't look big. Add a text 
 
 ## 6. Update it
 
-Run `python -m scripts.create_views` again, then click **Home > Refresh**. If a CSV file is open in
-Excel, close it first.
+Click **Home > Refresh**. The app has already updated the files, unless it showed a warning. If it
+did, close any CSV file that is open in Excel and ask another question.
 
 ## Before you share it
 

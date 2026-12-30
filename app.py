@@ -11,6 +11,7 @@ from azure.core.exceptions import AzureError
 from openai import OpenAIError
 
 from scripts.check_services import describe_error
+from scripts.create_views import update_power_bi_data
 from src.answering import Answer, QuestionError, answer_question, make_generator
 from src.config import ConfigError, load_settings
 from src.indexing import make_embedder
@@ -121,6 +122,14 @@ def log_result(question: str, result: Answer | str, latency_ms: int) -> None:
             save_query(error_record(question, latency_ms, result), [], DB_PATH)
     except (sqlite3.Error, OSError) as exc:
         st.session_state.log_problem = f"This question could not be logged: {exc}"
+        return
+    try:
+        update_power_bi_data()
+    except (sqlite3.Error, OSError) as exc:
+        st.session_state.log_problem = (
+            "This question was logged, but the Power BI files could not be updated. Close them if "
+            f"they are open in Excel. The next question will try again. ({exc})"
+        )
 
 
 def show_result(result: Answer | str) -> None:

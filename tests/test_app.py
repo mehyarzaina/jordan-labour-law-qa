@@ -45,6 +45,7 @@ def run_app(monkeypatch, tmp_path):
 
         st.cache_resource.clear()
         monkeypatch.setattr("src.logging_db.DB_PATH", tmp_path / "logs.db")
+        monkeypatch.setattr("scripts.create_views.CSV_DIR", tmp_path / "power_bi")
         monkeypatch.setattr(src.config, "load_settings", fake_settings)
         monkeypatch.setattr(src.answering, "answer_question", fake_answer)
         monkeypatch.setattr(src.answering, "make_generator", lambda _: None)
@@ -122,3 +123,20 @@ def test_logging_failure_warns_but_still_shows_the_answer(run_app, monkeypatch):
     app = run_app(Answer("q", "en", "14 days (Article 61)", False, 0.7, [CHUNK], [61], [], True))
     assert "14 days" in page_text(app)
     assert "could not be logged: database is locked" in page_text(app)
+
+
+def test_power_bi_files_are_updated_after_each_question(run_app, tmp_path):
+    run_app(Answer("How many days?", "en", "14 days", False, 0.7, [CHUNK]))
+    text = (tmp_path / "power_bi" / "v_questions.csv").read_text(encoding="utf-8-sig")
+    assert "How many days?" in text
+
+
+def test_locked_power_bi_file_warns_but_keeps_the_answer_and_log(run_app, monkeypatch, tmp_path):
+    def locked():
+        raise PermissionError("v_questions.csv is in use")
+
+    monkeypatch.setattr("scripts.create_views.update_power_bi_data", locked)
+    app = run_app(Answer("How many days?", "en", "14 days", False, 0.7, [CHUNK]))
+    assert "14 days" in page_text(app)
+    assert "Power BI files could not be updated" in page_text(app)
+    assert logged_rows(tmp_path) == [("How many days?", "14 days", None)]
