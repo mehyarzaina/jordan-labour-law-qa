@@ -31,6 +31,9 @@
 .law { font-size: 0.92rem; line-height: 1.75; text-align: start; overflow-wrap: anywhere; }
 .law-title { margin-top: 0.75rem; font-weight: 600; text-align: start; }
 .welcome { margin: 16vh 0 0.5rem; font-size: 1.35rem; font-weight: 600; line-height: 1.6; }
+.st-key-about { padding-top: 5vh; gap: 2rem; }
+.about-title { margin-bottom: 0.25rem; font-size: 1.3rem; font-weight: 600; line-height: 1.5; text-align: start; }
+.about-point { padding-top: 0.75rem; border-top: 1px solid #e3e8e5; font-size: 0.95rem; line-height: 1.7; text-align: start; }
 .disclaimer { font-size: 0.78rem; color: #5d6962; text-align: center; }
 
 [class*="st-key-reply-"] { gap: 0.6rem; }

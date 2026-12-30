@@ -53,9 +53,13 @@ def run_app(monkeypatch, tmp_path):
         monkeypatch.setattr("src.indexing.make_embedder", lambda _: None)
         monkeypatch.setattr("src.retrieval.make_search_client", lambda _: None)
         app = AppTest.from_file("../app.py", default_timeout=20).run()
+        button(app, START).click().run()
         return app.chat_input[0].set_value(question).run()
 
     return run
+
+
+START = "Start a chat / ابدأ المحادثة"
 
 
 def button(app, label: str):
@@ -120,6 +124,25 @@ def test_example_question_is_asked_when_clicked(run_app):
     button(app, "How is overtime paid?").click().run()
     assert "How is overtime paid?" in page_text(app)
     assert "I don't know." in page_text(app)
+
+
+def test_welcome_page_explains_the_app_and_opens_the_chat():
+    app = AppTest.from_file("../app.py", default_timeout=20).run()
+    assert "Answers from the Jordanian Labour Law" in page_text(app)
+    assert "إجابات من قانون العمل الأردني" in page_text(app)
+    assert "not legal advice" in page_text(app)
+    assert len(app.chat_input) == 0
+    button(app, START).click().run()
+    assert len(app.chat_input) == 1
+    assert "Ask about your rights at work" in page_text(app)
+
+
+def test_about_page_keeps_the_conversation(run_app):
+    app = run_app(Answer("q", "en", "14 days", False, 0.7, [CHUNK]))
+    button(app, "About").click().run()
+    assert "14 days" not in page_text(app)
+    button(app, START).click().run()
+    assert "14 days" in page_text(app)
 
 
 def test_new_chat_clears_the_screen_but_not_the_log(run_app, tmp_path):

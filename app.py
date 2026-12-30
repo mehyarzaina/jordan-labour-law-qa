@@ -27,6 +27,30 @@ EXAMPLES = [
     "How is overtime paid?",
     "How long is maternity leave?",
 ]
+ABOUT = {
+    "en": {
+        "title": "Answers from the Jordanian Labour Law",
+        "intro": "Ask about work in Jordan, such as leave, pay or notice. The app finds the "
+        "articles that fit your question and answers from them.",
+        "points": [
+            "Answers name the article they come from, and you can open its text to check.",
+            "The app is built to say it doesn't know when the law doesn't cover your question.",
+            "It includes amendments up to 2023. It is not legal advice.",
+            "Questions are sent to Azure and saved on this computer, so leave out private details.",
+        ],
+    },
+    "ar": {
+        "title": "إجابات من قانون العمل الأردني",
+        "intro": "اسأل عن العمل في الأردن، مثل الإجازات أو الأجور أو الإشعار. يبحث التطبيق عن "
+        "المواد المناسبة لسؤالك ويجيب منها.",
+        "points": [
+            "تذكر الإجابات رقم المادة التي تستند إليها، ويمكنك فتح نصها للتحقق.",
+            "صُمم التطبيق ليقول إنه لا يعرف عندما لا يغطي القانون سؤالك.",
+            "يشمل التعديلات حتى عام 2023، وهو ليس استشارة قانونية.",
+            "تُرسل الأسئلة إلى Azure وتُحفظ على هذا الجهاز، فلا تكتب معلومات خاصة.",
+        ],
+    },
+}
 LABELS = {
     "ar": {
         "searching": "جارٍ البحث في القانون...",
@@ -195,7 +219,11 @@ def clear_chat() -> None:
     st.session_state.log_problem = None
 
 
-def show_header(can_clear: bool) -> None:
+def set_chat_open(is_open: bool) -> None:
+    st.session_state.chat_open = is_open
+
+
+def show_header() -> None:
     with st.container(
         key="header",
         horizontal=True,
@@ -207,7 +235,38 @@ def show_header(can_clear: bool) -> None:
             unsafe_allow_html=True,
             width="content",
         )
-        st.button("New chat", on_click=clear_chat, disabled=not can_clear)
+        if st.session_state.get("chat_open"):
+            show_chat_buttons()
+
+
+def show_chat_buttons() -> None:
+    # Any click restarts the page, which would drop an answer that is on its way.
+    busy = st.session_state.get("pending") is not None
+    with st.container(horizontal=True, width="content"):
+        st.button("About", type="tertiary", on_click=set_chat_open, args=[False], disabled=busy)
+        has_messages = bool(st.session_state.get("history"))
+        st.button("New chat", on_click=clear_chat, disabled=busy or not has_messages)
+
+
+def show_about() -> None:
+    """Explain the app in both languages, side by side."""
+    with st.container(key="about"):
+        for column, (language, about) in zip(
+            st.columns(2, gap="large"), ABOUT.items(), strict=True
+        ):
+            with column:
+                show_text(about["title"], language, "about-title")
+                show_text(about["intro"], language, "answer")
+        # Above the details, so it's visible without scrolling.
+        st.button(
+            "Start a chat / ابدأ المحادثة", type="primary", on_click=set_chat_open, args=[True]
+        )
+        for column, (language, about) in zip(
+            st.columns(2, gap="large"), ABOUT.items(), strict=True
+        ):
+            with column:
+                for point in about["points"]:
+                    show_text(point, language, "about-point")
 
 
 def show_welcome() -> None:
@@ -235,10 +294,16 @@ def show_input(disabled: bool) -> None:
 def main() -> None:
     st.set_page_config(page_title="Jordanian Labour Law", page_icon=":material/balance:")
     st.html(STYLE_PATH)
+    show_header()
+    if st.session_state.get("chat_open"):
+        show_chat()
+    else:
+        show_about()
 
+
+def show_chat() -> None:
     history = st.session_state.setdefault("history", [])
     pending = st.session_state.get("pending")
-    show_header(can_clear=bool(history) and pending is None)
     # Always present, so the examples disappear at once instead of staying clickable while an
     # answer is on its way.
     welcome = st.empty()
