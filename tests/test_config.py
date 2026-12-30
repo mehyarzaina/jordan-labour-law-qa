@@ -18,7 +18,7 @@ def test_optional_keys_fall_back_to_defaults():
     settings = load_settings(full_env())
     assert settings.openai_api_version == "2024-10-21"
     assert settings.search_index_name == "labour-law"
-    assert settings.refusal_score_threshold == pytest.approx(0.02)
+    assert settings.refusal_score_threshold == pytest.approx(0.62)
 
 
 def test_missing_key_is_named_in_error():

@@ -1,0 +1,167 @@
+"""Tests for the refusal rule and citation checks with fake services (no Azure calls)."""
+
+import pytest
+
+from src.answering import (
+    MAX_QUESTION_LENGTH,
+    REFUSALS,
+    Completion,
+    QuestionError,
+    answer_question,
+    build_messages,
+    find_cited_articles,
+)
+from src.retrieval import Retrieval, RetrievedChunk, detect_language, retrieve
+
+
+def make_chunk(article: int) -> RetrievedChunk:
+    return RetrievedChunk(
+        id=f"en-article-{article}",
+        articles=[article],
+        references=[f"Article {article}"],
+        title="Annual leave",
+        pages=[24],
+        effective_date="2019-05-16",
+        text=f"Article {article} Annual leave\nFourteen days.",
+        score=0.03,
+    )
+
+
+class FakeModel:
+    def __init__(self, reply: str = "Fourteen days (Article 61)."):
+        self.reply = reply
+        self.calls: list[list[dict]] = []
+
+    def __call__(self, messages: list[dict]) -> Completion:
+        self.calls.append(messages)
+        return Completion(self.reply, input_tokens=100, output_tokens=10)
+
+
+def ask(question="How much leave?", similarity=0.7, model=None, chunks=None, threshold=0.62):
+    chunks = [make_chunk(61)] if chunks is None else chunks
+    model = model or FakeModel()
+    return answer_question(question, threshold, lambda *_: Retrieval(chunks, similarity), model)
+
+
+def test_answer_has_citations_and_token_counts():
+    answer = ask()
+    assert not answer.refused
+    assert answer.cited_articles == [61]
+    assert answer.unverified_articles == []
+    assert (answer.input_tokens, answer.output_tokens) == (100, 10)
+
+
+@pytest.mark.parametrize(
+    ("question", "language"), [("What is the tax rate?", "en"), ("ما هي ضريبة الدخل؟", "ar")]
+)
+def test_low_score_refuses_in_the_users_language_without_calling_the_model(question, language):
+    model = FakeModel()
+    answer = ask(question, similarity=0.61, model=model)
+    assert answer.refused
+    assert answer.text == REFUSALS[language]
+    assert model.calls == []
+
+
+def test_score_equal_to_the_threshold_is_answered():
+    assert not ask(similarity=0.62).refused
+
+
+def test_empty_search_result_refuses():
+    model = FakeModel()
+    assert ask(similarity=0.0, chunks=[], model=model, threshold=0.0).refused
+    assert model.calls == []
+
+
+@pytest.mark.parametrize("reply", ["NO_ANSWER", "NO_ANSWER.", ""])
+def test_model_can_refuse_and_its_tokens_still_count(reply):
+    answer = ask(model=FakeModel(reply))
+    assert answer.refused
+    assert answer.text == REFUSALS["en"]
+    assert answer.input_tokens == 100
+
+
+def test_citation_of_article_that_was_not_retrieved_is_flagged():
+    answer = ask(model=FakeModel("See Article 61 and Article 99."))
+    assert answer.unverified_articles == [99]
+
+
+def test_answer_without_citation_is_flagged():
+    assert not ask(model=FakeModel("Fourteen days.")).has_citation
+    assert ask(model=FakeModel("The share is half (Table 3).")).has_citation
+
+
+@pytest.mark.parametrize("question", ["", "   ", "x" * (MAX_QUESTION_LENGTH + 1)])
+def test_empty_and_very_long_questions_are_rejected(question):
+    with pytest.raises(QuestionError):
+        ask(question)
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Fourteen days (Article 61). See article (62).", [61, 62]),
+        ("Under Articles 28, 29 and 30, you may leave.", [28, 29, 30]),
+        ("Article 61, 14 days per year", [61]),
+        ("أربعة عشر يوما (المادة ٦١) وللمادة 62", [61, 62]),
+        ("وفق المادتين 28 و 29", [28, 29]),
+        ("Repeated (Article 61) (Article 61)", [61]),
+        ("Fourteen days", []),
+    ],
+)
+def test_find_cited_articles(text, expected):
+    assert find_cited_articles(text) == expected
+
+
+def test_prompt_contains_law_text_and_language():
+    system, user = build_messages("كم يوم؟", "ar", [make_chunk(61), make_chunk(62)])
+    assert "Answer in Arabic" in system["content"]
+    assert "Article 61 Annual leave" in user["content"]
+    assert "Article 62 Annual leave" in user["content"]
+    assert user["content"].endswith("كم يوم؟")
+
+
+@pytest.mark.parametrize(
+    ("question", "language"),
+    [
+        ("How many days?", "en"),
+        ("كم يوم؟", "ar"),
+        ("شو يعني overtime بالقانون؟", "ar"),
+        ("61?", "en"),
+    ],
+)
+def test_detect_language(question, language):
+    assert detect_language(question) == language
+
+
+class FakeSearchClient:
+    def __init__(self, hybrid: list[dict], vector: list[dict]):
+        self.results = {True: hybrid, False: vector}
+        self.calls: list[dict] = []
+
+    def search(self, **options):
+        self.calls.append(options)
+        return self.results[options["search_text"] is not None]
+
+
+def test_retrieve_uses_the_vector_score_and_language_field():
+    document = {
+        "id": "ar-article-61",
+        "articles": [61],
+        "references": ["المادة 61"],
+        "title": "",
+        "pages": [20],
+        "effective_date": None,
+        "text_ar": "نص",
+        "@search.score": 0.03,
+    }
+    client = FakeSearchClient([document], [{"id": "ar-article-61", "@search.score": 0.71}])
+    result = retrieve("سؤال", "ar", lambda texts: [[0.1]], client)
+    assert result.best_similarity == 0.71
+    assert result.chunks[0].text == "نص"
+    assert result.chunks[0].label == "المادة 61"
+    assert all(call["filter"] == "language eq 'ar'" for call in client.calls)
+
+
+def test_retrieve_with_no_results():
+    result = retrieve("question", "en", lambda texts: [[0.1]], FakeSearchClient([], []))
+    assert result == Retrieval([], 0.0)

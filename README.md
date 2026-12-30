@@ -5,7 +5,7 @@
 >
 > ⚠️ **This is not legal advice.**
 
-_Status: in progress (step 4 of 9: indexing)._
+_Status: in progress (step 5 of 9: question answering and chat app)._
 
 ## Problem
 
@@ -58,7 +58,10 @@ _Status: in progress (step 4 of 9: indexing)._
    ```
    Embeddings are cached in `data/processed/embeddings/`, so reruns only pay for changed text.
 
-<!-- TODO: run steps -->
+8. Start the app, then open http://localhost:8501:
+   ```powershell
+   python -m streamlit run app.py
+   ```
 
 ## Chunking
 
@@ -102,8 +105,23 @@ Both contain the 142 articles plus annexed tables. The PDFs are not in this repo
 - Arabic and English text are in separate fields, so each gets its own language analyzer.
 - Embeddings use `text-embedding-3-large` shortened to 1,536 dimensions.
 
+## How an answer is made
+
+1. The question's language is detected, and the five best articles in that language are retrieved.
+2. If the best vector score is below `REFUSAL_SCORE_THRESHOLD`, the app says "I don't know" without
+   calling the chat model. The hybrid score isn't used for this: it only reflects rank, so it is
+   just as high for questions the law doesn't cover.
+3. Otherwise the model answers from those articles only and cites them. It can also refuse.
+4. Citations of articles that weren't retrieved, and answers without a citation, are flagged.
+
+Each question is answered on its own; the app doesn't remember earlier ones.
+
 ## Limitations
 
+- **Some covered questions are refused.** For example, "What should I do if my boss sexually
+  harasses me?" is refused in English, although Article 29 covers it and the Arabic question works.
+- **The English translation can mislead.** Its Article 61 reads as if 21 days of annual leave need
+  an agreement as well as five years of service. The Arabic requires only the five years.
 - **Article 118 differs between the two PDFs.** The Arabic has the older wording (send the balance
   sheet by 1 April); the English has the 2010 wording (prepare statements within four months).
 - The annexed injury and pension tables are extracted as plain text, so a percentage can be
