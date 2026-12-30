@@ -1,0 +1,350 @@
+[
+  {
+    "id": "ar-01",
+    "language": "ar",
+    "question": "هل لازم أقبل إذا طلبوا مني شغل غير المتفق عليه بالعقد؟",
+    "expected_articles": [
+      17
+    ],
+    "expected_answer": "No if it is significantly different, except in emergencies and cases set by law."
+  },
+  {
+    "id": "ar-02",
+    "language": "ar",
+    "question": "قدمت شكوى على الشركة، هل بقدروا يفصلوني بسببها؟",
+    "expected_articles": [
+      24
+    ],
+    "expected_answer": "No."
+  },
+  {
+    "id": "ar-03",
+    "language": "ar",
+    "question": "شو بصير إذا تركت الشغل قبل ما يخلص عقدي محدد المدة؟",
+    "expected_articles": [
+      26
+    ],
+    "expected_answer": "The employer may claim damages, up to half a month's wage per remaining month."
+  },
+  {
+    "id": "ar-04",
+    "language": "ar",
+    "question": "لمن تذهب حقوق العامل إذا توفي؟",
+    "expected_articles": [
+      34
+    ],
+    "expected_answer": "To the legal heirs."
+  },
+  {
+    "id": "ar-05",
+    "language": "ar",
+    "question": "ما العمل إذا لم يذكر العقد مقدار الراتب؟",
+    "expected_articles": [
+      45
+    ],
+    "expected_answer": "The wage for similar work, then custom, then the court decides."
+  },
+  {
+    "id": "ar-06",
+    "language": "ar",
+    "question": "كسرت جهاز في الشغل بالغلط، كم بقدروا يخصموا مني؟",
+    "expected_articles": [
+      49
+    ],
+    "expected_answer": "No more than five days' wages per month."
+  },
+  {
+    "id": "ar-07",
+    "language": "ar",
+    "question": "هل يوم الجمعة عطلة مدفوعة الأجر؟",
+    "expected_articles": [
+      60
+    ],
+    "expected_answer": "Yes, with conditions for daily and weekly paid workers."
+  },
+  {
+    "id": "ar-08",
+    "language": "ar",
+    "question": "هل بقدر آخذ إجازتي السنوية يوم واحد كل مرة؟",
+    "expected_articles": [
+      62
+    ],
+    "expected_answer": "No, each part must be at least two days."
+  },
+  {
+    "id": "ar-09",
+    "language": "ar",
+    "question": "تركت العمل وعندي إجازات ما أخذتها، هل يدفعوا لي عنها؟",
+    "expected_articles": [
+      63
+    ],
+    "expected_answer": "Yes, unused annual leave is paid."
+  },
+  {
+    "id": "ar-10",
+    "language": "ar",
+    "question": "وقعت على ورقة أتنازل فيها عن إجازتي السنوية، هل هذا قانوني؟",
+    "expected_articles": [
+      64
+    ],
+    "expected_answer": "No, the agreement is void."
+  },
+  {
+    "id": "ar-11",
+    "language": "ar",
+    "question": "كم يوم إجازة مرضية يحق لي في السنة؟",
+    "expected_articles": [
+      65
+    ],
+    "expected_answer": "14 days with full pay, plus another 14 if in hospital."
+  },
+  {
+    "id": "ar-12",
+    "language": "ar",
+    "question": "زوجي انتقل للعمل خارج الأردن، هل يحق لي إجازة لمرافقته؟",
+    "expected_articles": [
+      68
+    ],
+    "expected_answer": "Yes, once, unpaid, up to two years."
+  },
+  {
+    "id": "ar-13",
+    "language": "ar",
+    "question": "هل يجوز التمييز بين الرجل والمرأة في العمل؟",
+    "expected_articles": [
+      69
+    ],
+    "expected_answer": "No, gender discrimination that harms equal opportunities is prohibited."
+  },
+  {
+    "id": "ar-14",
+    "language": "ar",
+    "question": "متى تكون الشركة ملزمة بتوفير حضانة لأطفال الموظفين؟",
+    "expected_articles": [
+      72
+    ],
+    "expected_answer": "When its workers in one place have at least fifteen children aged five or under."
+  },
+  {
+    "id": "ar-15",
+    "language": "ar",
+    "question": "ما الأوراق المطلوبة لتشغيل شخص عمره 17 سنة؟",
+    "expected_articles": [
+      76
+    ],
+    "expected_answer": "Birth certificate, health fitness certificate and the guardian's written consent."
+  },
+  {
+    "id": "ar-16",
+    "language": "ar",
+    "question": "هل بقدر المدير يمنعني أنضم للنقابة؟",
+    "expected_articles": [
+      97
+    ],
+    "expected_answer": "No."
+  },
+  {
+    "id": "ar-17",
+    "language": "ar",
+    "question": "كم يوم إشعار لازم قبل الإضراب؟",
+    "expected_articles": [
+      135
+    ],
+    "expected_answer": "14 days, or 28 for public interest services."
+  },
+  {
+    "id": "ar-18",
+    "language": "ar",
+    "question": "هل يحق لي إجازة زواج؟",
+    "expected_articles": [],
+    "expected_answer": "The law doesn't mention it."
+  },
+  {
+    "id": "ar-19",
+    "language": "ar",
+    "question": "هل يحق للشركة تمنعني أشتغل عند منافس بعد ما أترك؟",
+    "expected_articles": [],
+    "expected_answer": "The law doesn't mention it."
+  },
+  {
+    "id": "ar-20",
+    "language": "ar",
+    "question": "كم راتب التعطل عن العمل إذا خسرت شغلي؟",
+    "expected_articles": [],
+    "expected_answer": "The law doesn't mention it."
+  },
+  {
+    "id": "en-01",
+    "language": "en",
+    "question": "I never signed a written contract. Can I still prove my rights?",
+    "expected_articles": [
+      15
+    ],
+    "expected_answer": "Yes, the worker may prove their rights by any legal means of proof."
+  },
+  {
+    "id": "en-02",
+    "language": "en",
+    "question": "My boss passed away. Is my contract still valid?",
+    "expected_articles": [
+      22
+    ],
+    "expected_answer": "Yes, unless the contract was made with the employer personally in mind."
+  },
+  {
+    "id": "en-03",
+    "language": "en",
+    "question": "What compensation can I get if a court decides I was fired unfairly?",
+    "expected_articles": [
+      25
+    ],
+    "expected_answer": "Half a month's wages per year of service, at least two months' wages, plus notice pay and other dues; or the job back."
+  },
+  {
+    "id": "en-04",
+    "language": "en",
+    "question": "Can I ask for an experience letter when I leave my job?",
+    "expected_articles": [
+      30
+    ],
+    "expected_answer": "Yes, the employer must give a certificate of service on request."
+  },
+  {
+    "id": "en-05",
+    "language": "en",
+    "question": "How is end of service pay calculated if I'm not registered in social security?",
+    "expected_articles": [
+      32
+    ],
+    "expected_answer": "One month's wage per year of service, based on the last wage."
+  },
+  {
+    "id": "en-06",
+    "language": "en",
+    "question": "How much can be taken from my salary each month to repay an advance?",
+    "expected_articles": [
+      47
+    ],
+    "expected_answer": "No more than 10% of the wage per instalment."
+  },
+  {
+    "id": "en-07",
+    "language": "en",
+    "question": "What is the maximum fine my employer can take from my pay for breaking a rule?",
+    "expected_articles": [
+      48
+    ],
+    "expected_answer": "Three days' wages per month."
+  },
+  {
+    "id": "en-08",
+    "language": "en",
+    "question": "How many employees must a company have before it needs internal regulations?",
+    "expected_articles": [
+      55
+    ],
+    "expected_answer": "Ten or more."
+  },
+  {
+    "id": "en-09",
+    "language": "en",
+    "question": "How many hours a week am I allowed to work?",
+    "expected_articles": [
+      56
+    ],
+    "expected_answer": "48 hours a week, 8 hours a day, apart from exceptions in the law."
+  },
+  {
+    "id": "en-10",
+    "language": "en",
+    "question": "Can I take unpaid leave to study at university?",
+    "expected_articles": [
+      66
+    ],
+    "expected_answer": "Yes, four months without pay at a recognised institution."
+  },
+  {
+    "id": "en-11",
+    "language": "en",
+    "question": "Can I take a year off to raise my child without losing my job?",
+    "expected_articles": [
+      67
+    ],
+    "expected_answer": "Yes, for a woman in an institution with ten or more workers, unpaid."
+  },
+  {
+    "id": "en-12",
+    "language": "en",
+    "question": "Can a 17 year old work night shifts?",
+    "expected_articles": [
+      75
+    ],
+    "expected_answer": "No, not between 8 PM and 6 AM."
+  },
+  {
+    "id": "en-13",
+    "language": "en",
+    "question": "Who pays for safety gear like helmets and gloves?",
+    "expected_articles": [
+      78
+    ],
+    "expected_answer": "The employer; workers can't be charged for it."
+  },
+  {
+    "id": "en-14",
+    "language": "en",
+    "question": "How much do I get paid while I'm recovering from an injury at work?",
+    "expected_articles": [
+      90
+    ],
+    "expected_answer": "75% of the average daily wage, or 65% if treated at an accredited centre."
+  },
+  {
+    "id": "en-15",
+    "language": "en",
+    "question": "How many workers are needed to start a union?",
+    "expected_articles": [
+      98
+    ],
+    "expected_answer": "At least fifty."
+  },
+  {
+    "id": "en-16",
+    "language": "en",
+    "question": "How quickly must the labour court decide a collective dispute?",
+    "expected_articles": [
+      124
+    ],
+    "expected_answer": "Within thirty days, and hearings start within seven days of referral."
+  },
+  {
+    "id": "en-17",
+    "language": "en",
+    "question": "How long do I have to sue for unpaid overtime?",
+    "expected_articles": [
+      138
+    ],
+    "expected_answer": "Two years from when the right arose."
+  },
+  {
+    "id": "en-18",
+    "language": "en",
+    "question": "Does my employer have to pay me a 13th month salary?",
+    "expected_articles": [],
+    "expected_answer": "The law doesn't mention it."
+  },
+  {
+    "id": "en-19",
+    "language": "en",
+    "question": "Can my employer read my work emails?",
+    "expected_articles": [],
+    "expected_answer": "The law doesn't mention it."
+  },
+  {
+    "id": "en-20",
+    "language": "en",
+    "question": "What percentage of my salary goes to social security?",
+    "expected_articles": [],
+    "expected_answer": "The law mentions the deduction, but not the percentage."
+  }
+]
