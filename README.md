@@ -10,7 +10,7 @@ It refused 4 of the 6 questions the law doesn't cover. [See the full results](#r
 > ⚠️ **This is not legal advice.** It is a learning project. Check the official law or ask a lawyer.
 
 **Contents:** [Problem](#problem) · [Architecture](#architecture) · [Results](#results) ·
-[Screenshots](#screenshots) · [Setup](#setup) · [How it works](#how-it-works) ·
+[Screenshots](#screenshots) · [Setup](#setup) · [Sources](#sources) · [How it works](#how-it-works) ·
 [Dashboard](#dashboard) · [Limitations](#limitations)
 
 ## Problem
@@ -139,7 +139,7 @@ build the indexes, then about $0.0005 per question.
    ```
 
 4. **Add the law.** Save the PDFs in `data/raw/` as `labour_law_ar.pdf` and `labour_law_en.pdf`
-   (see [Source documents](#source-documents)).
+   (see [Sources](#sources)).
 
 5. **Build the search indexes:**
    ```powershell
@@ -158,16 +158,26 @@ build the indexes, then about $0.0005 per question.
 Optional: `python -m eval.run_eval` repeats the evaluation. Run `python -m scripts.create_views`
 afterwards to update the dashboard data.
 
-## How it works
+## Sources
 
-### Source documents
+Every answer comes from these two copies of the Jordanian Labour Law (Law No. 8 of 1996 and its
+amendments), and from nothing else:
 
-| File | Source | Pages | Latest amendment included |
-|---|---|---|---|
-| `labour_law_ar.pdf` | Qistas, copy dated 2025-07-24 | 76 | Law No. 10 of 2023, in force 2023-06-15 |
-| `labour_law_en.pdf` | Jordanian Ministry of Labour | 66 | Articles effective 2023-06-15 |
+| Language | File | Source | Pages | Latest amendment included |
+|---|---|---|---|---|
+| Arabic | `labour_law_ar.pdf` | [Qistas](https://qistas.com), copy dated 2025-07-24 | 76 | Law No. 10 of 2023, in force 2023-06-15 |
+| English | `labour_law_en.pdf` | [Jordanian Ministry of Labour (PDF)](https://www.mol.gov.jo/ebv4.0/root_storage/en/eb_list_page/labor_law_no_8_of_1996.pdf) | 66 | Articles effective 2023-06-15 |
 
 Both contain the 142 articles plus annexed tables. The PDFs are not in this repository.
+
+Two more copies were used only to check which chapter each article belongs to, never to answer
+questions:
+
+- Arabic: [Mohamah.net](https://www.mohamah.net/law/?p=51432)
+- English: an International Labour Organization translation, listed in the
+  [ILO NATLEX database](https://natlex.ilo.org/dyn/natlex2/r/natlex/fe/details?p3_isn=45676)
+
+## How it works
 
 ### Chunking
 
