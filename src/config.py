@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 
@@ -26,6 +27,9 @@ OPTIONAL_DEFAULTS = {
 }
 
 
+PLACEHOLDER = re.compile(r"<[^>]+>")
+
+
 class ConfigError(Exception):
     """Raised when .env is missing keys or has invalid values."""
 
@@ -46,11 +50,10 @@ class Settings:
 
 
 def _is_unset(value: str | None) -> bool:
-    # Values copied unchanged from .env.example look like "<your-key>".
+    # .env.example placeholders can sit inside a URL: "https://<your-name>.openai.azure.com/".
     if value is None:
         return True
-    stripped = value.strip()
-    return stripped == "" or (stripped.startswith("<") and stripped.endswith(">"))
+    return value.strip() == "" or PLACEHOLDER.search(value) is not None
 
 
 def _parse_threshold(raw: str) -> float:

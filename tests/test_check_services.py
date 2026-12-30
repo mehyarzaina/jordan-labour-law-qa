@@ -1,9 +1,10 @@
 """Tests for the error handling in the service check script (no network calls)."""
 
 from azure.core.exceptions import ClientAuthenticationError, ServiceRequestError
+from azure.search.documents.indexes.models import SearchServiceStatistics
 from openai import NotFoundError
 
-from scripts.check_services import CheckResult, describe_error, run_check
+from scripts.check_services import CheckResult, describe_error, describe_search_stats, run_check
 
 
 def test_run_check_success_returns_pass():
@@ -28,6 +29,19 @@ def test_openai_not_found_mentions_deployment():
     # Skip __init__: it needs a full HTTP response, and only the type matters here.
     exc = NotFoundError.__new__(NotFoundError)
     assert "deployment name" in describe_error(exc)
+
+
+def test_search_stats_are_read_from_service_reply():
+    # Same field names as the real service reply, which differ from the SDK attributes.
+    stats = SearchServiceStatistics(
+        {
+            "counters": {
+                "indexesCount": {"usage": 1, "quota": 3},
+                "storageSize": {"usage": 10, "quota": 52428800},
+            }
+        }
+    )
+    assert describe_search_stats(stats) == ("Connected. Indexes: 1/3, storage: 10/52428800 bytes.")
 
 
 def test_unknown_error_is_still_reported():

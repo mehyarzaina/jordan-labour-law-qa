@@ -38,6 +38,11 @@ def test_placeholder_from_env_example_counts_as_missing():
         load_settings(full_env(AZURE_DOCINTEL_KEY="<your-docintel-key>"))
 
 
+def test_placeholder_inside_url_counts_as_missing():
+    with pytest.raises(ConfigError, match="AZURE_SEARCH_ENDPOINT"):
+        load_settings(full_env(AZURE_SEARCH_ENDPOINT="https://<your-name>.search.windows.net"))
+
+
 def test_all_missing_keys_listed_together():
     with pytest.raises(ConfigError) as excinfo:
         load_settings({})

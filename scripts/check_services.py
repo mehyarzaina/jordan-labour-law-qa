@@ -24,6 +24,7 @@ from azure.core.exceptions import (
     ServiceRequestError,
 )
 from azure.search.documents.indexes import SearchIndexClient
+from azure.search.documents.indexes.models import SearchServiceStatistics
 from openai import (
     APIConnectionError,
     APIStatusError,
@@ -82,20 +83,22 @@ def check_document_intelligence(settings: Settings) -> str:
     return f"Connected. Custom model quota: {quota.count}/{quota.limit} used."
 
 
+def describe_search_stats(stats: SearchServiceStatistics) -> str:
+    indexes = stats.counters.index_counter
+    storage = stats.counters.storage_size_counter
+    return (
+        f"Connected. Indexes: {indexes.usage}/{indexes.quota}, "
+        f"storage: {storage.usage}/{storage.quota} bytes."
+    )
+
+
 def check_search(settings: Settings) -> str:
     client = SearchIndexClient(
         settings.search_endpoint,
         AzureKeyCredential(settings.search_key),
         connection_timeout=TIMEOUT_SECONDS,
     )
-    stats = client.get_service_statistics()
-    counters = stats["counters"]
-    indexes = counters["index_counter"]
-    storage = counters["storage_size_counter"]
-    return (
-        f"Connected. Indexes: {indexes['usage']}/{indexes['quota']}, "
-        f"storage: {storage['usage']}/{storage['quota']} bytes."
-    )
+    return describe_search_stats(client.get_service_statistics())
 
 
 def make_openai_client(settings: Settings) -> AzureOpenAI:
